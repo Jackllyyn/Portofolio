@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacklyn Dev — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soft-lavender: #EBF2FF;
+    --soft-mint: #E8F4F0;
+    --soft-peach: #F0F4F8;
+    --soft-sky: #DDEEFF;
+    --soft-rose: #EEF2F7;
+    --soft-lemon: #F5F8FF;
+    --purple: #1D4ED8;
+    --purple-light: #3B6FE8;
+    --teal: #0EA5E9;
+    --coral: #0369A1;
+    --sky: #2563EB;
+    --text-dark: #0D1117;
+    --text-mid: #374151;
+    --text-soft: #6B7280;
+    --white: #FFFFFF;
+    --bg: #F8FAFC;
+    --card-bg: rgba(255,255,255,0.95);
+    --accent-gold: #1D4ED8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ===== CUSTOM CURSOR ===== */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-follower {
+    width: 34px; height: 34px;
+    border: 1.5px solid var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out, top 0.12s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* ===== THREE.JS CANVAS ===== */
+  #three-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== NAVBAR ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(248, 250, 252, 0.80);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(91, 79, 207, 0.1);
+    transition: all 0.3s;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 700; font-size: 1.4rem;
+    color: var(--purple);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+    font-style: italic;
+  }
+  .logo span { color: var(--coral); }
+  nav ul {
+    list-style: none;
+    display: flex; gap: 2.5rem;
+  }
+  nav ul a {
+    text-decoration: none;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.2px;
+    color: var(--text-mid);
+    position: relative; transition: color 0.3s;
+  }
+  nav ul a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  nav ul a:hover { color: var(--purple); }
+  nav ul a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--purple);
+    color: white !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.85rem !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(29,78,216,0.35) !important;
+    color: white !important;
+  }
+  .nav-cta::after { display: none !important; }
+
+  /* ===== SECTIONS ===== */
+  section { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 5% 4rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--soft-lavender);
+    color: var(--purple);
+    padding: 0.45rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.82rem; font-weight: 600;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(29,78,216,0.2);
+    animation: float-badge 3s ease-in-out infinite;
+  }
+  .badge-dot {
+    width: 7px; height: 7px;
+    background: var(--coral);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+  @keyframes float-badge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.8rem, 6.5vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title .name { color: var(--purple); font-style: italic; }
+  .hero-title .role {
+    display: inline;
+    color: var(--coral);
+    font-style: italic;
+  }
+  .hero-title .role-wrapper {
+    display: block;
+    min-height: 1.2em;
+  }
+
+  /* ===== TYPEWRITER ===== */
+  .typewriter-cursor {
+    display: inline-block;
+    width: 3px;
+    background: var(--coral);
+    margin-left: 2px;
+    border-radius: 2px;
+    animation: blink-cursor 0.75s step-end infinite;
+    vertical-align: baseline;
+    height: 0.85em;
+    position: relative;
+    top: 0.05em;
+  }
+  @keyframes blink-cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .hero-desc {
+    font-size: 1.05rem; line-height: 1.7;
+    color: var(--text-mid);
+    max-width: 520px; margin: 0 auto 2.5rem;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--purple); color: white;
+    padding: 0.9rem 2.2rem; border-radius: 50px;
+    font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(29,78,216,0.3);
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(29,78,216,0.45);
+  }
+  .btn-secondary {
+    background: transparent; color: var(--purple);
+    padding: 0.9rem 2.2rem; border-radius: 50px;
+    font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; cursor: pointer;
+    border: 1.5px solid rgba(29,78,216,0.4);
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    background: var(--soft-lavender);
+    border-color: var(--purple);
+    transform: translateY(-3px);
+  }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: bounce 2s ease-in-out infinite;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-size: 0.78rem; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--purple), transparent);
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ===== FLOATING CARDS in HERO ===== */
+  .float-cards {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .float-card {
+    position: absolute;
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 1rem 1.2rem;
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.8);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.82rem; font-weight: 600;
+    color: var(--text-mid);
+    white-space: nowrap;
+  }
+  .fc-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .fc1 { top: 18%; left: 5%; animation: float1 6s ease-in-out infinite; }
+  .fc2 { top: 25%; right: 4%; animation: float2 7s ease-in-out infinite; }
+  .fc3 { bottom: 22%; left: 8%; animation: float3 5.5s ease-in-out infinite; }
+  .fc4 { bottom: 18%; right: 6%; animation: float1 8s ease-in-out infinite reverse; }
+  @keyframes float1 {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-18px) rotate(1deg); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translateY(0) rotate(2deg); }
+    50% { transform: translateY(-22px) rotate(-1deg); }
+  }
+  @keyframes float3 {
+    0%, 100% { transform: translateY(0) rotate(1deg); }
+    50% { transform: translateY(-14px) rotate(-2deg); }
+  }
+
+  /* ===== STATS ===== */
+  .stats-bar {
+    display: flex; justify-content: center; gap: 0; flex-wrap: wrap;
+    margin-top: 4rem;
+  }
+  .stat-item {
+    padding: 1rem 2.5rem;
+    border-right: 1px solid rgba(29,78,216,0.15);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Fira Code', monospace;
+    font-size: 2rem; font-weight: 600;
+    color: var(--purple);
+    display: block;
+  }
+  .stat-lbl { font-size: 0.8rem; color: var(--text-soft); }
+
+  /* ===== ABOUT ===== */
+  #about { padding: 7rem 5%; }
+  .section-label {
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 2px;
+    background: var(--purple); border-radius: 2px;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; line-height: 1.2;
+    letter-spacing: -0.5px;
+    margin-bottom: 1.5rem;
+  }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+    align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .about-visual {
+    position: relative; height: 480px;
+  }
+  .av-main {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 280px; height: 320px;
+    background: #EFF6FF;
+    border-radius: 50% 50% 48% 48% / 40% 40% 60% 60%;
+    border: 4px solid rgba(29,78,216,0.2);
+    box-shadow: 0 20px 60px rgba(29,78,216,0.15), 0 0 0 8px rgba(29,78,216,0.06);
+    display: flex; align-items: flex-start; justify-content: center;
+    overflow: hidden;
+  }
+  .av-main-inner {
+    font-size: 6rem;
+  }
+  @keyframes blob-morph {
+    0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+    25% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+    75% { border-radius: 60% 40% 50% 30% / 30% 60% 40% 60%; }
+    100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+  }
+  .av-chip {
+    position: absolute;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 14px;
+    padding: 0.7rem 1rem;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    font-size: 0.8rem; font-weight: 600; color: var(--text-mid);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .avc1 { bottom: 20%; left: 0; animation: float2 5s ease-in-out infinite; }
+  .avc2 { bottom: 5%; right: 5%; animation: float3 6s ease-in-out infinite; }
+  .avc3 { top: 35%; right: 0; animation: float1 7s ease-in-out infinite; }
+  .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .about-text p {
+    font-size: 1rem; line-height: 1.8; color: var(--text-mid); margin-bottom: 1rem;
+  }
+  .skills-grid {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem;
+  }
+  .skill-pill {
+    background: var(--soft-lavender);
+    color: var(--purple);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.82rem; font-weight: 600;
+    border: 1px solid rgba(29,78,216,0.2);
+    transition: all 0.25s;
+    cursor: default;
+  }
+  .skill-pill:hover {
+    background: var(--purple); color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(29,78,216,0.3);
+  }
+
+  /* ===== PROJECTS ===== */
+  #projects { padding: 7rem 5%; }
+  .projects-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    max-width: 1200px; margin: 0 auto 3.5rem;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+    perspective: 1200px;
+  }
+  .project-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+  }
+  .project-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(29,78,216,0.35);
+    box-shadow: 0 8px 28px rgba(29,78,216,0.10), 0 2px 8px rgba(0,0,0,0.04);
+    z-index: 10;
+  }
+  .pc-banner {
+    height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    position: relative;
+  }
+  .pc-body { padding: 1.5rem; }
+  .pc-tags {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem;
+  }
+  .pc-tag {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.25rem 0.75rem; border-radius: 50px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .pc-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem; font-weight: 700; font-style: italic;
+    margin-bottom: 0.6rem; color: var(--text-dark);
+  }
+  .pc-desc {
+    font-size: 0.88rem; color: var(--text-mid); line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+  .pc-footer {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pc-stack { display: flex; gap: 6px; }
+  .pc-stack span {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .pc-link {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    color: white; text-decoration: none; font-size: 0.9rem;
+    transition: all 0.3s;
+  }
+  .pc-link:hover { background: #1241B0; transform: scale(1.08); }
+  .project-card.featured {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: 1.2fr 1fr;
+  }
+  .project-card.featured .pc-banner { height: 100%; min-height: 220px; font-size: 6rem; }
+  @media (max-width: 700px) {
+    .project-card.featured { grid-template-columns: 1fr; }
+    .project-card.featured .pc-banner { height: 180px; }
+  }
+
+  /* ===== SKILLS ===== */
+  #skills { padding: 7rem 5%; background: transparent; position: relative; z-index: 2; }
+  .skills-container { max-width: 1200px; margin: 0 auto; }
+  .skills-header-area { text-align: center; margin-bottom: 4rem; }
+  .skills-3d-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.2rem;
+  }
+  .skill-cube {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 1.8rem 1rem;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-cube:hover {
+    transform: translateY(-8px) rotateY(8deg) scale(1.04);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+  }
+  .sc-icon { font-size: 2.4rem; margin-bottom: 0.8rem; display: block; }
+  .sc-name {
+    font-weight: 700; font-size: 0.9rem; margin-bottom: 0.3rem;
+    color: var(--text-dark);
+  }
+  .sc-level { font-size: 0.75rem; color: var(--text-soft); }
+  .sc-bar {
+    width: 100%; height: 4px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 4px; margin-top: 0.8rem; overflow: hidden;
+  }
+  .sc-barr {
+    width: 40%; height: 4px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 4px; margin-top: 0.8rem; overflow: hidden;
+  }
+  .sc-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: var(--purple);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s ease 0.3s;
+  }
+  .skill-cube.visible .sc-bar-fill { transform: scaleX(1); }
+
+  /* ===== TIMELINE ===== */
+  #experience { padding: 7rem 5%; }
+  .timeline { max-width: 700px; margin: 0 auto; position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 22px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+  }
+  .tl-item {
+    display: flex; gap: 1.5rem; padding-bottom: 2.5rem;
+    animation: slide-in 0.6s ease backwards;
+  }
+  .tl-dot {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border-radius: 14px; background: var(--soft-lavender);
+    border: 2px solid rgba(29,78,216,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; position: relative; z-index: 1;
+    transition: all 0.3s;
+  }
+  .tl-item:hover .tl-dot {
+    background: var(--purple); border-color: var(--purple);
+    transform: scale(1.1) rotate(-5deg);
+  }
+  .tl-content {
+    background: var(--card-bg);
+    border-radius: 18px; padding: 1.3rem 1.5rem;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.05);
+    flex: 1; transition: all 0.3s;
+  }
+  .tl-item:hover .tl-content {
+    box-shadow: 0 12px 40px rgba(29,78,216,0.1);
+    transform: translateX(4px);
+  }
+  .tl-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .tl-org { font-weight: 700; font-size: 1rem; color: var(--text-dark); }
+  .tl-year {
+    font-size: 0.78rem; font-weight: 600;
+    background: var(--soft-lavender); color: var(--purple);
+    padding: 0.25rem 0.75rem; border-radius: 50px;
+  }
+  .tl-role { font-size: 0.85rem; color: var(--purple); font-weight: 600; margin-bottom: 0.4rem; }
+  .tl-desc { font-size: 0.87rem; color: var(--text-mid); line-height: 1.6; }
+
+  /* ===== CONTACT ===== */
+  #contact { padding: 7rem 5% 5rem; }
+  .contact-wrapper {
+    max-width: 900px; margin: 0 auto;
+    background: var(--card-bg);
+    border-radius: 32px; padding: 4rem;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 20px 80px rgba(0,0,0,0.08);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: center;
+  }
+  @media (max-width: 650px) {
+    .contact-wrapper { grid-template-columns: 1fr; padding: 2.5rem; }
+  }
+  .contact-info h2 {
+    font-family: 'Fraunces', serif; font-size: 2rem;
+    font-weight: 700; font-style: italic; margin-bottom: 1rem;
+    line-height: 1.2; letter-spacing: -0.5px;
+  }
+  .contact-info p { font-size: 0.95rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 2rem; }
+  .social-links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .soc-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 50px; text-decoration: none;
+    font-size: 0.83rem; font-weight: 600;
+    transition: all 0.3s;
+    border: 1.5px solid transparent;
+  }
+  .soc-btn:hover { transform: translateY(-2px); opacity: 0.85; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-mid); }
+  .form-group input,
+  .form-group textarea {
+    background: rgba(241,245,249,0.8);
+    border: 1.5px solid rgba(29,78,216,0.15);
+    border-radius: 12px; padding: 0.8rem 1rem;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.9rem; color: var(--text-dark);
+    outline: none; transition: all 0.3s; resize: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--purple);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(29,78,216,0.08);
+  }
+  .form-group textarea { height: 100px; }
+  .btn-submit {
+    background: var(--purple); color: white;
+    padding: 0.9rem 1.5rem; border-radius: 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    border: none; cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(29,78,216,0.3);
+  }
+  .btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(29,78,216,0.45);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center; padding: 2rem 5%;
+    font-size: 0.82rem; color: var(--text-soft);
+    border-top: 1px solid rgba(29,78,216,0.1);
+    position: relative; z-index: 1;
+  }
+  footer span { color: var(--purple); }
+
+  /* ===== BG BLOBS ===== */
+  .bg-blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: 0.35; pointer-events: none; z-index: 0;
+  }
+  .blob1 { width: 500px; height: 500px; background: #DBEAFE; top: -100px; left: -150px; }
+  .blob2 { width: 400px; height: 400px; background: #E0F2FE; bottom: 100px; right: -100px; }
+  .blob3 { width: 300px; height: 300px; background: #EFF6FF; top: 50%; left: 60%; }
+
+  /* ===== PARALLAX ===== */
+  .parallax-section {
+    will-change: transform;
+    transform-style: preserve-3d;
+  }
+  .parallax-el {
+    will-change: transform;
+    transition: transform 0.1s linear;
+  }
+  /* Parallax decorative shapes */
+  .parallax-shape {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.12;
+  }
+  .ps-1 {
+    width: 220px; height: 220px;
+    background: var(--purple);
+    top: 10%; right: 8%;
+    border-radius: 38% 62% 55% 45% / 48% 38% 62% 52%;
+    animation: blob-morph 12s ease-in-out infinite;
+  }
+  .ps-2 {
+    width: 160px; height: 160px;
+    background: var(--coral);
+    bottom: 15%; left: 5%;
+    border-radius: 60% 40% 40% 60% / 60% 40% 60% 40%;
+    animation: blob-morph 9s ease-in-out infinite reverse;
+  }
+  .ps-3 {
+    width: 100px; height: 100px;
+    background: var(--teal);
+    top: 40%; left: 12%;
+    animation: blob-morph 7s ease-in-out infinite;
+  }
+  #about { position: relative; overflow: hidden; }
+  #projects { position: relative; overflow: hidden; }
+  #skills { position: relative; overflow: hidden; }
+  #experience { position: relative; overflow: hidden; }
+  /* Parallax marquee strip */
+  .marquee-strip {
+    width: 100%; overflow: hidden;
+    padding: 1.2rem 0;
+    background: var(--purple);
+    margin: 0;
+    position: relative; z-index: 2;
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee-scroll 22s linear infinite;
+    width: max-content;
+  }
+  .marquee-track span {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem; font-style: normal; font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    white-space: nowrap;
+    padding: 0 2rem;
+    letter-spacing: 0.5px;
+  }
+  .marquee-track span.dot {
+    color: var(--accent-gold);
+    font-style: normal;
+    font-family: 'DM Sans', sans-serif;
+    padding: 0 0.5rem;
+  }
+  @keyframes marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { height: 300px; }
+    .av-main { width: 180px; height: 220px; }
+    .fc1, .fc2, .fc3, .fc4 { display: none; }
+    nav ul { display: none; }
+  }
+
+  /* ===== DARK MODE VARIABLES ===== */
+  [data-theme="dark"] {
+    --soft-lavender: #0F1B2D;
+    --soft-mint: #0D1E2B;
+    --soft-peach: #101820;
+    --soft-sky: #0A1628;
+    --soft-rose: #101820;
+    --soft-lemon: #0D1420;
+    --purple: #60A5FA;
+    --purple-light: #93C5FD;
+    --teal: #38BDF8;
+    --coral: #7DD3FC;
+    --sky: #3B82F6;
+    --accent-gold: #60A5FA;
+    --text-dark: #F0F6FF;
+    --text-mid: #94A3B8;
+    --text-soft: #64748B;
+    --white: #0D1117;
+    --bg: #070D14;
+    --card-bg: rgba(13,21,36,0.96);
+  }
+  [data-theme="dark"] nav {
+    background: rgba(7,13,20,0.92) !important;
+    border-bottom-color: rgba(139,127,244,0.15) !important;
+  }
+  [data-theme="dark"] nav.scrolled {
+    background: rgba(7,13,20,0.98) !important;
+  }
+  [data-theme="dark"] footer {
+    border-top-color: rgba(139,127,244,0.12);
+  }
+  [data-theme="dark"] .form-group input,
+  [data-theme="dark"] .form-group textarea {
+    background: rgba(13,21,36,0.8);
+    border-color: rgba(139,127,244,0.2);
+    color: var(--text-dark);
+  }
+  [data-theme="dark"] .form-group input:focus,
+  [data-theme="dark"] .form-group textarea:focus {
+    background: rgba(18,30,50,0.98);
+  }
+  [data-theme="dark"] .filter-btn {
+    border-color: rgba(139,127,244,0.25);
+    color: var(--text-mid);
+  }
+  [data-theme="dark"] .tl-content {
+    border-color: rgba(139,127,244,0.12);
+  }
+  [data-theme="dark"] .project-card,
+  [data-theme="dark"] .sidebar-card,
+  [data-theme="dark"] .contact-wrapper,
+  [data-theme="dark"] .related-card {
+    border-color: rgba(139,127,244,0.1);
+  }
+  [data-theme="dark"] .pc-stack span {
+    background: rgba(18,30,50,0.8);
+    border-color: rgba(139,127,244,0.12);
+  }
+  [data-theme="dark"] .skill-cube {
+    border-color: rgba(139,127,244,0.1);
+  }
+  [data-theme="dark"] .back-btn {
+    background: rgba(139,127,244,0.1);
+  }
+  [data-theme="dark"] .bg-blob {
+    opacity: 0.15;
+  }
+  [data-theme="dark"] .marquee-strip {
+    background: var(--purple);
+  }
+
+  /* ===== THEME TOGGLE BUTTON ===== */
+  .theme-toggle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(29,78,216,0.25);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    color: var(--text-mid);
+  }
+  .theme-toggle:hover {
+    background: var(--soft-lavender);
+    border-color: var(--purple);
+    transform: rotate(20deg) scale(1.1);
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Background blobs -->
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursor-follower"></div>
+
+<!-- Three.js canvas -->
+<canvas id="three-canvas"></canvas>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a href="#" class="logo">jacklyn<span>.</span>dev</a>
+  <ul>
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#projects">Proyek</a></li>
+    <li><a href="#skills">Skill</a></li>
+    <li><a href="#experience">Pengalaman</a></li>
+    <li><a href="#contact" class="nav-cta">Hubungi Saya</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="float-cards">
+    <div class="float-card fc1">
+      <div class="fc-icon" style="background:#EFF6FF">🐘</div>
+      Laravel & PHP
+    </div>
+    <div class="float-card fc2">
+      <div class="fc-icon" style="background:#E0F2FE">🐍</div>
+      Sentiment Analysis
+    </div>
+    <div class="float-card fc3">
+      <div class="fc-icon" style="background:#F0F9FF">🤖</div>
+      Face Recognition
+    </div>
+    <div class="float-card fc4">
+      <div class="fc-icon" style="background:#DBEAFE">💬</div>
+      WhatsApp Gateway
+    </div>
+  </div>
+
+  <div>
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Tersedia untuk kolaborasi & freelance
+    </div>
+    <h1 class="hero-title">
+      Halo, saya <span class="name">Jacklyn</span>
+      <span class="role-wrapper"><span class="role" id="typewriter-role"></span><span class="typewriter-cursor" id="tw-cursor"></span></span>
+    </h1>
+    <p class="hero-desc">
+      Saya membangun aplikasi web berbasis Laravel dan PHP Native, serta sistem cerdas analisis sentimen menggunakan Python. Fokus pada solusi nyata yang berdampak.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">Lihat Proyek Saya ↗</a>
+      <a href="#contact" class="btn-secondary">Hubungi Saya</a>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-num" data-count="7">0</span>
+        <span class="stat-lbl">Proyek Selesai</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="3">0</span>
+        <span class="stat-lbl">Tahun Belajar</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num" data-count="3">0</span>
+        <span class="stat-lbl">Tech Stack</span>
+      </div>
+     
+    </div>
+  </div>
+
+  <a href="#about" class="hero-scroll">
+   
+    <div class="scroll-line"></div>
+  </a>
+</section>
+
+<!-- ===== MARQUEE STRIP ===== -->
+<div class="marquee-strip">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Web Developer</span><span class="dot">✦</span>
+    <span>Laravel Enthusiast</span><span class="dot">✦</span>
+   
+    <span>Face Recognition</span><span class="dot">✦</span>
+    <span>Sentiment Analysis</span><span class="dot">✦</span>
+    <span>UI / UX </span><span class="dot">✦</span>
+    <span>MySQL</span><span class="dot">✦</span>
+    <span>WhatsApp Gateway</span><span class="dot">✦</span>
+    <span>Web Developer</span><span class="dot">✦</span>
+    <span>Laravel Enthusiast</span><span class="dot">✦</span>
+   
+    <span>Face Recognition</span><span class="dot">✦</span>
+    <span>Sentiment Analysis</span><span class="dot">✦</span>
+    <span>UI / UX </span><span class="dot">✦</span>
+    <span>MySQL</span><span class="dot">✦</span>
+    <span>WhatsApp Gateway</span><span class="dot">✦</span>
+  </div>
+</div>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="parallax-shape ps-1" data-parallax-speed="0.04"></div>
+  <div class="parallax-shape ps-2" data-parallax-speed="0.07"></div>
+  <div class="about-grid">
+    <div class="about-visual fade-up">
+      <div class="av-main">
+        <img src="foto/foto.png" alt="Jacklyn" style="width:100%;height:100%;object-fit:cover;object-position:center 5%;">
+      </div>
+      <div class="av-chip avc1">
+        <div class="chip-dot" style="background:#1D4ED8"></div>
+        Laravel & PHP Native
+      </div>
+      <div class="av-chip avc2">
+        <div class="chip-dot" style="background:#0EA5E9"></div>
+         Sentiment Analysis
+      </div>
+      <div class="av-chip avc3">
+        <div class="chip-dot" style="background:#2563EB"></div>
+        Face Recognition
+      </div>
+    </div>
+    <div class="about-text fade-up">
+      <p class="section-label">Tentang Saya</p>
+      <h2 class="section-title">Saya suka membangun sesuatu yang<br><em style="color:var(--purple);font-style:italic">berdampak nyata!</em></h2>
+      <p>Passionate Web Developer dengan fokus pada Laravel dan PHP Native. Saya menikmati proses mengubah ide menjadi aplikasi web yang fungsional, efisien, dan mudah digunakan.</p>
+      <p>Ketertarikan saya terhadap coding mendorong saya untuk terus belajar, bereksperimen, dan membangun solusi yang mampu menjawab kebutuhan pengguna. Dengan perhatian pada kualitas kode, performa aplikasi, dan pengalaman pengguna, saya percaya bahwa teknologi terbaik adalah teknologi yang dapat memberikan dampak nyata dan menyelesaikan masalah secara efektif.</p>
+      <div class="skills-grid">
+        <span class="skill-pill">Laravel</span>
+        <span class="skill-pill">PHP Native</span>
+        <span class="skill-pill">HTML & CSS</span>
+        <span class="skill-pill">Tailwind CSS</span>
+        <span class="skill-pill">JavaScript</span>
+                <span class="skill-pill">Figma</span>
+        <span class="skill-pill">MySQL</span>
+        <span class="skill-pill">WhatsApp API</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROJECTS ===== -->
+<section id="projects">
+  <div class="parallax-shape ps-3" data-parallax-speed="0.05" style="right:3%;left:auto;top:5%;bottom:auto"></div>
+  <div class="projects-header fade-up">
+    <div>
+      <p class="section-label">Karya Terbaik</p>
+      <h2 class="section-title">Proyek Pilihan</h2>
+    </div>
+    <a href="projects.html" class="btn-secondary" style="white-space:nowrap;display:inline-flex;align-items:center;gap:8px;font-size:0.88rem">
+      Lihat Semua Proyek ↗
+    </a>
+  </div>
+
+  <div class="projects-grid">
+    <!-- Featured -->
+    <div class="project-card featured fade-up" style="animation-delay:0.1s">
+      <div class="pc-banner" style="background: #F1F5F9">
+        🤖
+      </div>
+      <div class="pc-body">
+        <div class="pc-tags">
+          <span class="pc-tag" style="background:#EFF6FF;color:#1D4ED8">⭐ Featured</span>
+          <span class="pc-tag" style="background:#E0F2FE;color:#0369A1">AI / Face Recognition</span>
+        </div>
+        <div class="pc-title">Presensi Siswa — Face Recognition & WhatsApp Gateway</div>
+        <div class="pc-desc">Sistem presensi otomatis berbasis pengenalan wajah terintegrasi WhatsApp Gateway. Siswa cukup menghadapkan wajah ke kamera, sistem otomatis mencatat kehadiran dan kirim notifikasi ke orang tua.</div>
+        <div class="pc-footer">
+          <div class="pc-stack">
+            <span title="PHP">🐘</span>
+            <span title="Python">🐍</span>
+            <span title="WhatsApp">💬</span>
+            <span title="MySQL">🗃️</span>
+          </div>
+          <a href="project-detail.html?id=presensi-face" class="pc-link">↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="project-card fade-up" style="animation-delay:0.2s">
+      <div class="pc-banner" style="background: #F1F5F9">🗺️</div>
+      <div class="pc-body">
+        <div class="pc-tags">
+          <span class="pc-tag" style="background:#F0F9FF;color:#0369A1">Data Mining</span>
+          <span class="pc-tag" style="background:#EFF6FF;color:#1D4ED8">Clustering</span>
+        </div>
+        <div class="pc-title">Website Klusterisasi Kecelakaan</div>
+        <div class="pc-desc">Visualisasi pola kecelakaan lalu lintas menggunakan algoritma clustering. Bantu pihak berwenang identifikasi titik rawan berdasarkan data historis.</div>
+        <div class="pc-footer">
+          <div class="pc-stack">
+            <span title="PHP">🐘</span><span title="Python">🐍</span><span title="Maps">🗺️</span>
+          </div>
+          <a href="project-detail.html?id=klusterisasi-kecelakaan" class="pc-link">↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="project-card fade-up" style="animation-delay:0.3s">
+      <div class="pc-banner" style="background: #F1F5F9">⚖️</div>
+      <div class="pc-body">
+        <div class="pc-tags">
+          <span class="pc-tag" style="background:#DBEAFE;color:#1D4ED8">SPK</span>
+          <span class="pc-tag" style="background:#E0F2FE;color:#0369A1">Decision System</span>
+        </div>
+        <div class="pc-title">Sistem Pendukung Keputusan (SPK)</div>
+        <div class="pc-desc">Aplikasi SPK multi-kriteria untuk mendukung pengambilan keputusan, dilengkapi dashboard analitik dan laporan otomatis.</div>
+        <div class="pc-footer">
+          <div class="pc-stack">
+            <span title="Laravel">🐘</span><span title="Tailwind">💨</span><span title="MySQL">🗃️</span>
+          </div>
+          <a href="project-detail.html?id=spk" class="pc-link">↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="project-card fade-up" style="animation-delay:0.4s">
+      <div class="pc-banner" style="background: #F1F5F9">🧠</div>
+      <div class="pc-body">
+        <div class="pc-tags">
+          <span class="pc-tag" style="background:#EFF6FF;color:#1D4ED8">Python</span>
+          <span class="pc-tag" style="background:#F0F9FF;color:#0369A1">NLP / AI</span>
+        </div>
+        <div class="pc-title">Analisis Sentimen — Python</div>
+        <div class="pc-desc">Sistem analisis sentimen teks berbasis NLP dan machine learning. Klasifikasikan opini positif, negatif, dan netral dari ulasan atau media sosial.</div>
+        <div class="pc-footer">
+          <div class="pc-stack">
+            <span title="Python">🐍</span><span title="NLP">🧠</span><span title="Data">📊</span>
+          </div>
+          <a href="project-detail.html?id=sentiment-analysis" class="pc-link">↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+</section>
+
+<!-- ===== SKILLS ===== -->
+<section id="skills">
+  <div class="skills-container">
+    <div class="skills-header-area fade-up">
+      <p class="section-label" style="justify-content:center">Tech Stack</p>
+      <h2 class="section-title" style="text-align:center">Senjata Digital Saya</h2>
+    </div>
+    <div class="skills-3d-grid">
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">🐘</span>
+        <div class="sc-name">Laravel</div>
+        <div class="sc-level">Intermediate</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:70%"></div></div>
+      </div>
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">🐘</span>
+        <div class="sc-name">PHP Native</div>
+        <div class="sc-level">Intermediate</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:72%"></div></div>
+      </div>
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">🐍</span>
+        <div class="sc-name">Python</div>
+        <div class="sc-level">Beginner</div>
+        <div class="sc-barr"><div class="sc-bar-fill" style="width:65%"></div></div>
+      </div>
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">🌐</span>
+        <div class="sc-name">HTML & CSS</div>
+        <div class="sc-level">Intermediate</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:75%"></div></div>
+      </div>
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">💨</span>
+        <div class="sc-name">Tailwind CSS</div>
+        <div class="sc-level">Beginner</div>
+        <div class="sc-barr"><div class="sc-bar-fill" style="width:70%"></div></div>
+      </div>
+           <div class="skill-cube fade-up">
+        <span class="sc-icon">🎨</span>
+        <div class="sc-name">Figma</div>
+        <div class="sc-level">Beginner</div>
+        <div class="sc-barr"><div class="sc-bar-fill" style="width:68%"></div></div>
+      </div>
+      <div class="skill-cube fade-up">
+        <span class="sc-icon">🗃️</span>
+        <div class="sc-name">MySQL</div>
+        <div class="sc-level">Intermediate</div>
+        <div class="sc-bar"><div class="sc-bar-fill" style="width:72%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EXPERIENCE ===== -->
+<section id="experience">
+  <div style="max-width:800px;margin:0 auto">
+    <div class="fade-up" style="text-align:center;margin-bottom:3.5rem">
+      <p class="section-label" style="justify-content:center">Perjalanan</p>
+      <h2 class="section-title">Pengalaman & Pendidikan</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item fade-up" style="animation-delay:0.1s">
+      <div class="tl-dot">🧑‍🏫</div>
+      <div class="tl-content">
+        <div class="tl-meta">
+          <span class="tl-org">Kampus – Jurusan Informatika</span>
+          <span class="tl-year">FreshGraduate</span>
+        </div>
+        <div class="tl-role">Asisten Dosen Pemrograman Web</div>
+        <div class="tl-desc">Membantu mahasiswa memahami konsep pemrograman web, HTML/CSS, PHP, dan framework Laravel. Membimbing praktikum dan koreksi tugas.</div>
+      </div>
+      </div>
+      <div class="tl-item fade-up" style="animation-delay:0.2s">
+        <div class="tl-dot">🤖</div>
+        <div class="tl-content">
+          <div class="tl-meta">
+            <span class="tl-org">Proyek Mandiri dan Penelitian</span>
+            <span class="tl-year">2025</span>
+          </div>
+          <div class="tl-role">Developer — Face Recognition Attendance System</div>
+          <div class="tl-desc">Membangun sistem presensi otomatis berbasis face recognition dengan integrasi WhatsApp Gateway untuk notifikasi kehadiran real-time ke orang tua siswa.</div>
+        </div>
+      </div>
+      <div class="tl-item fade-up" style="animation-delay:0.3s">
+        <div class="tl-dot">🐍</div>
+        <div class="tl-content">
+          <div class="tl-meta">
+            <span class="tl-org">Freelance</span>
+            <span class="tl-year">2025 - sekarang</span>
+          </div>
+          <div class="tl-role">Freelance Web Developer</div>
+<div class="tl-desc">Merancang dan membangun solusi digital yang membantu organisasi dan UMKM meningkatkan efisiensi operasional. Berhasil mengembangkan berbagai sistem informasi dan website, seperti Bank Sampah Desa, Buku Kas Digital, Company Profile, dan Sistem Pendukung Keputusan (SPK), dengan pendekatan yang berorientasi pada kebutuhan pengguna dan keberlanjutan sistem.</div>
+        </div>
+      </div>
+        <div class="tl-item fade-up" style="animation-delay:0.4s">
+        <div class="tl-dot">🏛️</div>
+        <div class="tl-content">
+          <div class="tl-meta">
+            <span class="tl-org">Magang - Kemnaker</span>
+            <span class="tl-year">2025-2026</span>
+          </div>
+          <div class="tl-role">Pengelola Fasilitas Umum</div>
+          <div class="tl-desc">Melaksanakan pengelolaan administrasi dan inventaris fasilitas umum, monitoring sarana dan prasarana, serta mendukung kegiatan administrasi perkantoran di Lapas Kelas IIB Brebes. Mengembangkan sistem otomatisasi pembuatan dan distribusi slip gaji menggunakan Microsoft Excel dan Outlook untuk meningkatkan efisiensi dan akurasi proses administrasi penggajian.</div>
+        </div>
+      </div>
+    </div>
+    
+     
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <div class="contact-wrapper fade-up">
+    <div class="contact-info">
+      <h2>Let's build something <span style="color:var(--purple)">amazing</span> together 🚀</h2>
+      <p>Punya ide proyek, butuh kolaborasi Laravel/PHP, atau diskusi soal AI dan analisis sentimen? Pintu saya selalu terbuka!</p>
+      <div class="social-links">
+        <a href="#" class="soc-btn" style="background:#EFF6FF;color:#1D4ED8;border-color:rgba(29,78,216,0.2)">
+          💼 LinkedIn
+        </a>
+        <a href="#" class="soc-btn" style="background:#f0f0f0;color:#333;border-color:#ddd">
+          🐙 GitHub
+        </a>
+        <a href="#" class="soc-btn" style="background:#E8F5FE;color:#1DA1F2;border-color:rgba(29,161,242,0.2)">
+          🐦 Twitter
+        </a>
+      </div>
+    </div>
+   <form class="contact-form">
+  <div class="form-group">
+    <label>Nama</label>
+    <input type="text" id="nama" placeholder="Nama kamu" required>
+  </div>
+
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="email@kamu.com" required>
+  </div>
+
+  <div class="form-group">
+    <label>Pesan</label>
+    <textarea id="pesan" placeholder="Halo, saya ingin..." required></textarea>
+  </div>
+
+  <button type="submit" class="btn-submit">
+    Kirim Pesan ✉️
+  </button>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Dibuat oleh <span>JackDev</span> · 2026 · Indonesia</p>
+</footer>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursor-follower');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+setInterval(() => {
+  follower.style.left = mx + 'px';
+  follower.style.top = my + 'px';
+}, 80);
+document.querySelectorAll('a, button, .project-card, .skill-cube, .skill-pill').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+    cursor.style.background = 'rgba(29,78,216,0.4)';
+    follower.style.opacity = '0';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursor.style.background = '#1D4ED8';
+    follower.style.opacity = '0.5';
+  });
+});
+
+// ===== THREE.JS FLOATING PARTICLES =====
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.z = 5;
+const shapes = [];
+const geometries = [
+  new THREE.IcosahedronGeometry(0.18, 0),
+  new THREE.OctahedronGeometry(0.18, 0),
+  new THREE.TetrahedronGeometry(0.2, 0),
+  new THREE.BoxGeometry(0.22, 0.22, 0.22),
+  new THREE.TorusGeometry(0.13, 0.06, 8, 12),
+];
+const colors = [0xb4acf5, 0x9ae8d4, 0xffc2a8, 0xa8d9f7, 0xf7b8d4, 0xfff0b3, 0xe8b84b];
+for (let i = 0; i < 55; i++) {
+  const geo = geometries[Math.floor(Math.random() * geometries.length)];
+  const mat = new THREE.MeshPhongMaterial({
+    color: colors[Math.floor(Math.random() * colors.length)],
+    transparent: true, opacity: 0.65,
+    shininess: 80, specular: 0xffffff,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(
+    (Math.random() - 0.5) * 18,
+    (Math.random() - 0.5) * 10,
+    (Math.random() - 0.5) * 6 - 2
+  );
+  mesh.rotation.set(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, 0);
+  mesh.userData = {
+    vx: (Math.random() - 0.5) * 0.003,
+    vy: (Math.random() - 0.5) * 0.003,
+    rx: (Math.random() - 0.5) * 0.012,
+    ry: (Math.random() - 0.5) * 0.012,
+  };
+  scene.add(mesh);
+  shapes.push(mesh);
+}
+const light1 = new THREE.DirectionalLight(0xffffff, 0.8);
+light1.position.set(5, 5, 5);
+scene.add(light1);
+const light2 = new THREE.AmbientLight(0xc4bff7, 0.6);
+scene.add(light2);
+const light3 = new THREE.PointLight(0xffc8a8, 0.6, 20);
+light3.position.set(-5, -3, 3);
+scene.add(light3);
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 0.3;
+});
+function animate() {
+  requestAnimationFrame(animate);
+  const t = Date.now() * 0.001;
+  shapes.forEach((m, i) => {
+    m.rotation.x += m.userData.rx;
+    m.rotation.y += m.userData.ry;
+    m.position.x += m.userData.vx + Math.sin(t * 0.4 + i) * 0.001;
+    m.position.y += m.userData.vy + Math.cos(t * 0.3 + i) * 0.001;
+    if (m.position.x > 10) m.position.x = -10;
+    if (m.position.x < -10) m.position.x = 10;
+    if (m.position.y > 6) m.position.y = -6;
+    if (m.position.y < -6) m.position.y = 6;
+  });
+  camera.position.x += (mouseX - camera.position.x) * 0.04;
+  camera.position.y += (-mouseY - camera.position.y) * 0.04;
+  renderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ===== SCROLL ANIMATIONS =====
+const fadeEls = document.querySelectorAll('.fade-up');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+fadeEls.forEach(el => observer.observe(el));
+
+// ===== TYPEWRITER ANIMATION =====
+(function() {
+  const roles = [
+    'Web Developer',
+    'Laravel Dev',
+    'Problem Solver',
+    'AI Enthusiast',
+  ];
+  const el = document.getElementById('typewriter-role');
+  if (!el) return;
+  let roleIdx = 0, charIdx = 0, deleting = false;
+  // cursor is already in HTML as #tw-cursor, no need to create it
+
+  function type() {
+    const current = roles[roleIdx];
+    if (!deleting) {
+      el.textContent = current.slice(0, charIdx + 1);
+      charIdx++;
+      if (charIdx === current.length) {
+        deleting = true;
+        setTimeout(type, 1600);
+        return;
+      }
+    } else {
+      el.textContent = current.slice(0, charIdx - 1);
+      charIdx--;
+      if (charIdx === 0) {
+        deleting = false;
+        roleIdx = (roleIdx + 1) % roles.length;
+        setTimeout(type, 350);
+        return;
+      }
+    }
+    setTimeout(type, deleting ? 55 : 100);
+  }
+  setTimeout(type, 800);
+})();
+
+// ===== PARALLAX ON SCROLL =====
+(function() {
+  const parallaxShapes = document.querySelectorAll('.parallax-shape[data-parallax-speed]');
+  const floatCards = document.querySelectorAll('.float-card');
+  const heroContent = document.querySelector('#hero > div');
+
+  function onScroll() {
+    const scrollY = window.scrollY;
+
+    // Parallax decorative shapes
+    parallaxShapes.forEach(el => {
+      const speed = parseFloat(el.dataset.parallaxSpeed) || 0.05;
+      const rect = el.closest('section').getBoundingClientRect();
+      const sectionOffset = scrollY + rect.top;
+      const relY = scrollY - sectionOffset;
+      el.style.transform = `translateY(${relY * speed * -1}px)`;
+    });
+
+    // Hero content subtle parallax
+    if (heroContent) {
+      heroContent.style.transform = `translateY(${scrollY * 0.18}px)`;
+      heroContent.style.opacity = `${1 - scrollY * 0.0015}`;
+    }
+
+    // Float cards parallax (each at slightly different speed)
+    floatCards.forEach((card, i) => {
+      const speeds = [0.06, -0.05, 0.08, -0.07];
+      const s = speeds[i % speeds.length];
+      card.style.transform = `translateY(${scrollY * s}px)`;
+    });
+
+    // Background blobs parallax
+    const blob1 = document.querySelector('.blob1');
+    const blob2 = document.querySelector('.blob2');
+    const blob3 = document.querySelector('.blob3');
+    if (blob1) blob1.style.transform = `translateY(${scrollY * 0.12}px)`;
+    if (blob2) blob2.style.transform = `translateY(${scrollY * -0.09}px)`;
+    if (blob3) blob3.style.transform = `translateY(${scrollY * 0.07}px) translateX(${scrollY * 0.02}px)`;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();
+
+// ===== COUNTER ANIMATION =====
+const counters = document.querySelectorAll('[data-count]');
+const cObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const target = parseInt(e.target.dataset.count);
+      let current = 0;
+      const step = target / 50;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        
+        if (target === 82) {
+          e.target.textContent = (Math.floor(current) / 100 * 4.63).toFixed(2);
+        } else {
+          e.target.textContent = Math.floor(current) + (target > 10 ? '+' : '');
+        }
+      }, 30);
+      cObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => cObs.observe(c));
+
+// ===== NAVBAR SCROLL =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) {
+    navbar.style.background = 'rgba(248,246,255,0.97)';
+    navbar.style.boxShadow = '0 4px 30px rgba(0,0,0,0.06)';
+  } else {
+    navbar.style.background = 'rgba(248,246,255,0.72)';
+    navbar.style.boxShadow = 'none';
+  }
+});
+
+// ===== CONTACT FORM =====
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Mengirim...';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '✅ Pesan Terkirim!';
+    btn.style.background = '#1D4ED8';
+    setTimeout(() => {
+      btn.textContent = 'Kirim Pesan ✉️';
+      btn.style.background = '';
+      btn.disabled = false;
+      e.target.reset();
+    }, 3000);
+  }, 1500);
+}
+
+// Project card hover handled via CSS
+</script>
+<script>
+// ===== EMAILJS CONTACT FORM =====
+// Konfigurasi EmailJS
+const EMAILJS_SERVICE_ID = "service_3hnf0yx";
+const EMAILJS_TEMPLATE_ID = "template_5s00f6h";  // ✅ Sudah diisi dengan ID asli!
+const EMAILJS_PUBLIC_KEY = "lW2B3EKhA8Vp3Vqlb";
+
+// Inisialisasi EmailJS
+if (typeof emailjs !== 'undefined') {
+  emailjs.init(EMAILJS_PUBLIC_KEY);
+  console.log("EmailJS initialized successfully");
+} else {
+  console.error("EmailJS not loaded!");
+}
+
+// Fungsi kirim email
+function sendEmail(event) {
+  event.preventDefault();
+  
+  const form = event.target;
+  const submitBtn = form.querySelector('.btn-submit');
+  const originalText = submitBtn.innerHTML;
+  
+  const nama = document.getElementById('nama').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pesan = document.getElementById('pesan').value.trim();
+  
+  // Validasi
+  if (!nama || !email || !pesan) {
+    alert("⚠️ Semua field harus diisi ya!");
+    return;
+  }
+  
+  if (!email.includes('@') || !email.includes('.')) {
+    alert("⚠️ Email tidak valid! Contoh: nama@email.com");
+    return;
+  }
+  
+  // Loading state
+  submitBtn.innerHTML = 'Mengirim... 📤';
+  submitBtn.disabled = true;
+  submitBtn.style.opacity = '0.6';
+  
+  // Parameter sesuai template EmailJS
+  const templateParams = {
+    name: nama,
+    email: email,
+    message: pesan,
+    current_date: new Date().toLocaleString('id-ID', {
+      dateStyle: 'full',
+      timeStyle: 'short'
+    })
+  };
+  
+  // Kirim email
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+    .then(function(response) {
+      console.log("SUCCESS!", response.status, response.text);
+      alert("✅ Pesan berhasil dikirim! Saya akan segera membalas ke email Anda.");
+      
+      // Reset form
+      document.getElementById('nama').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('pesan').value = '';
+      
+      // Tampilkan sukses
+      submitBtn.innerHTML = '✅ Terkirim!';
+      submitBtn.style.background = '#1D4ED8';
+      submitBtn.style.opacity = '1';
+      
+      // Kembalikan tombol ke semula setelah 3 detik
+      setTimeout(function() {
+        submitBtn.innerHTML = originalText;
+        submitBtn.style.background = '';
+        submitBtn.disabled = false;
+      }, 3000);
+    })
+    .catch(function(error) {
+      console.error("EmailJS Error:", error);
+      
+      let errorMsg = "❌ Gagal mengirim pesan! ";
+      if (error.text === "Network Error") {
+        errorMsg += "Cek koneksi internet Anda.";
+      } else if (error.text === "template not found") {
+        errorMsg += "Template ID tidak ditemukan.";
+      } else if (error.text === "service not found") {
+        errorMsg += "Service ID tidak ditemukan.";
+      } else {
+        errorMsg += "Coba lagi nanti.";
+      }
+      
+      alert(errorMsg);
+      
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+      submitBtn.style.opacity = '1';
+    });
+}
+
+// Pasang event listener setelah DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  const contactForm = document.querySelector('.contact-form');
+  if (contactForm) {
+    // Hapus onsubmit dari HTML biar tidak dobel
+    contactForm.removeAttribute('onsubmit');
+    // Pasang event handler baru
+    contactForm.addEventListener('submit', sendEmail);
+    console.log("Contact form ready with Template ID: " + EMAILJS_TEMPLATE_ID);
+  } else {
+    console.error("Contact form not found!");
+  }
+});
+// ===== DARK / LIGHT MODE TOGGLE =====
+(function() {
+  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('jacklyn-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initDark = saved ? saved === 'dark' : prefersDark;
+  if (initDark) { root.setAttribute('data-theme', 'dark'); if (btn) btn.textContent = '☀️'; }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      btn.textContent = isDark ? '🌙' : '☀️';
+      localStorage.setItem('jacklyn-theme', isDark ? 'light' : 'dark');
+    });
+  }
+})();
+</script>
+</body>
+</html>

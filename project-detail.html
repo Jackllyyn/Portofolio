@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detail Proyek — Jacklyn Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soft-lavender: #EBF2FF;
+    --soft-mint: #E8F4F0;
+    --soft-peach: #F0F4F8;
+    --soft-sky: #DDEEFF;
+    --soft-rose: #EEF2F7;
+    --soft-lemon: #F5F8FF;
+    --purple: #1D4ED8;
+    --purple-light: #3B6FE8;
+    --teal: #0EA5E9;
+    --coral: #0369A1;
+    --sky: #2563EB;
+    --text-dark: #0D1117;
+    --text-mid: #374151;
+    --text-soft: #6B7280;
+    --white: #FFFFFF;
+    --bg: #F8FAFC;
+    --card-bg: rgba(255,255,255,0.95);
+    --accent-gold: #1D4ED8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-follower {
+    width: 34px; height: 34px;
+    border: 1.5px solid var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out, top 0.12s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* THREE.JS */
+  #three-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+  }
+
+  /* BG BLOBS */
+  .bg-blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: 0.35; pointer-events: none; z-index: 0;
+  }
+  .blob1 { width: 500px; height: 500px; background: #DBEAFE; top: -100px; left: -150px; }
+  .blob2 { width: 400px; height: 400px; background: #E0F2FE; bottom: 100px; right: -100px; }
+  .blob3 { width: 300px; height: 300px; background: #EFF6FF; top: 50%; left: 60%; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(248,250,252,0.80);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(29,78,216,0.1);
+    transition: all 0.3s;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 700; font-size: 1.4rem;
+    color: var(--purple);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+    font-style: italic;
+  }
+  .logo span { color: var(--coral); }
+  nav ul {
+    list-style: none;
+    display: flex; gap: 2.5rem;
+  }
+  nav ul a {
+    text-decoration: none;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.2px;
+    color: var(--text-mid);
+    position: relative; transition: color 0.3s;
+  }
+  nav ul a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  nav ul a:hover { color: var(--purple); }
+  nav ul a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--purple);
+    color: white !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.85rem !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(29,78,216,0.35) !important;
+  }
+  .nav-cta::after { display: none !important; }
+
+  /* MAIN LAYOUT */
+  main { position: relative; z-index: 1; padding-top: 5.5rem; }
+
+  /* HERO BANNER */
+  .project-hero {
+    height: 380px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .project-hero-emoji {
+    font-size: 7rem;
+    position: relative; z-index: 1;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.12));
+    animation: float-hero 4s ease-in-out infinite;
+  }
+  @keyframes float-hero {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    max-width: 1100px; margin: 0 auto;
+    padding: 1.5rem 5% 0;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.83rem; color: var(--text-soft);
+  }
+  .breadcrumb a {
+    color: var(--purple);
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+  .breadcrumb a:hover { opacity: 0.7; }
+
+  /* CONTENT */
+  .detail-wrapper {
+    max-width: 1100px; margin: 0 auto;
+    padding: 2rem 5% 5rem;
+    display: grid; grid-template-columns: 1fr 320px; gap: 3rem;
+    align-items: start;
+  }
+  @media (max-width: 800px) { .detail-wrapper { grid-template-columns: 1fr; } }
+
+  /* LEFT CONTENT */
+  .project-header { margin-bottom: 2rem; }
+  .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .p-tag {
+    font-size: 0.75rem; font-weight: 700;
+    padding: 0.3rem 0.85rem; border-radius: 50px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .project-name {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700; line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 0.8rem;
+    font-style: italic;
+  }
+  .project-tagline {
+    font-size: 1.05rem; color: var(--text-mid);
+    line-height: 1.7;
+  }
+
+  /* SECTION HEADINGS */
+  .content-section { margin-bottom: 2.5rem; }
+  .content-section h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 1rem; color: var(--text-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .content-section h3::before {
+    content: '';
+    width: 4px; height: 1.1em;
+    background: var(--purple);
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .content-section p {
+    font-size: 0.95rem; color: var(--text-mid);
+    line-height: 1.8; margin-bottom: 0.8rem;
+  }
+  .content-section ul {
+    list-style: none; display: flex;
+    flex-direction: column; gap: 0.6rem;
+  }
+  .content-section ul li {
+    font-size: 0.93rem; color: var(--text-mid);
+    line-height: 1.6;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .content-section ul li::before {
+    content: '✦';
+    color: var(--purple);
+    font-size: 0.6rem;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  /* GALLERY - SMOOTH HOVER */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem; margin-top: 0.5rem;
+  }
+  .gallery-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .gallery-item {
+    border-radius: 16px; overflow: hidden;
+    aspect-ratio: 4/3;
+    position: relative; cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.07);
+    background: var(--card-bg);
+  }
+  .gallery-item:first-child:nth-last-child(1) { grid-column: 1 / -1; aspect-ratio: 16/7; }
+  .gallery-item.wide { grid-column: 1 / -1; aspect-ratio: 16/7; }
+  .gallery-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 35px -12px rgba(29,78,216,0.2);
+    border-color: rgba(29,78,216,0.4);
+  }
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .gallery-item:hover img { transform: scale(1.05); }
+  .gallery-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; font-size: 2.5rem;
+    background: #EFF6FF;
+  }
+  .gallery-placeholder span { font-size: 0.75rem; font-weight: 600; color: var(--text-soft); }
+  .gallery-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 0.6rem 0.8rem;
+    background: rgba(0,0,0,0.6);
+    color: white; font-size: 0.75rem; font-weight: 600;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .gallery-item:hover .gallery-caption { opacity: 1; }
+
+  /* LIGHTBOX */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(26,24,40,0.92);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+  .lightbox-img {
+    max-width: 90vw; max-height: 85vh;
+    border-radius: 20px; box-shadow: 0 40px 120px rgba(0,0,0,0.5);
+    object-fit: contain;
+    transform: scale(0.9); transition: transform 0.3s;
+  }
+  .lightbox.open .lightbox-img { transform: scale(1); }
+  .lightbox-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); border: none;
+    color: white; font-size: 1.3rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+  .lightbox-placeholder {
+    max-width: 70vw; max-height: 80vh;
+    border-radius: 20px; overflow: hidden;
+    background: #EFF6FF;
+    display: flex; align-items: center; justify-content: center;
+    width: 700px; height: 450px;
+    font-size: 6rem;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.5);
+    transform: scale(0.9); transition: transform 0.3s;
+  }
+  .lightbox.open .lightbox-placeholder { transform: scale(1); }
+  .lightbox-nav {
+    position: absolute; top: 50%;
+    transform: translateY(-50%);
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(255,255,255,0.1); border: none;
+    color: white; font-size: 1.5rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.2); transform: translateY(-50%) scale(1.1); }
+  .lb-prev { left: 1.5rem; }
+  .lb-next { right: 1.5rem; }
+
+  /* RIGHT SIDEBAR */
+  .sidebar { position: sticky; top: 7rem; display: flex; flex-direction: column; gap: 1.2rem; }
+  .sidebar-card {
+    background: var(--card-bg);
+    border-radius: 20px; padding: 1.4rem;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  }
+  .sidebar-card h4 {
+    font-size: 0.78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-soft); margin-bottom: 1rem;
+  }
+  .info-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(29,78,216,0.07);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 0.82rem; color: var(--text-soft); }
+  .info-value {
+    font-size: 0.87rem; font-weight: 600;
+    color: var(--text-dark);
+  }
+  .info-value.highlight { color: var(--purple); }
+
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tech-pill {
+    font-size: 0.78rem; font-weight: 600;
+    padding: 0.3rem 0.75rem; border-radius: 50px;
+    background: var(--soft-lavender);
+    color: var(--purple);
+    border: 1px solid rgba(29,78,216,0.15);
+  }
+
+  .btn-primary-full {
+    display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    width: 100%; padding: 0.9rem;
+    border-radius: 14px;
+    background: var(--purple); color: white;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.92rem; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(29,78,216,0.3);
+  }
+  .btn-primary-full:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(29,78,216,0.45);
+  }
+  .btn-ghost-full {
+    display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    width: 100%; padding: 0.8rem;
+    border-radius: 14px;
+    background: transparent; color: var(--purple);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    border: 1.5px solid rgba(29,78,216,0.3);
+    transition: all 0.3s;
+  }
+  .btn-ghost-full:hover {
+    background: var(--soft-lavender);
+    border-color: var(--purple);
+    transform: translateY(-2px);
+  }
+
+  /* METRICS */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+  .metric-item {
+    background: var(--soft-lavender);
+    border-radius: 12px; padding: 0.9rem;
+    text-align: center;
+  }
+  .metric-num {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--purple); display: block;
+  }
+  .metric-lbl {
+    font-size: 0.7rem; color: var(--text-soft);
+    font-weight: 600;
+  }
+
+  /* RELATED PROJECTS */
+  .related-section {
+    max-width: 1100px; margin: 0 auto;
+    padding: 0 5% 7rem;
+  }
+  .related-section h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem; font-weight: 700;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.5px;
+    font-style: italic;
+  }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .related-card {
+    background: var(--card-bg);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+    text-decoration: none; color: inherit;
+    display: block; transition: all 0.3s ease;
+  }
+  .related-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 35px -12px rgba(29,78,216,0.2);
+    border-color: rgba(29,78,216,0.4);
+  }
+  .related-banner {
+    height: 100px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 2.5rem; background: #F1F5F9;
+  }
+  .related-body { padding: 1rem; }
+  .related-title {
+    font-family: 'Fraunces', serif;
+    font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 0.3rem; font-style: italic;
+  }
+  .related-cat {
+    font-size: 0.75rem; color: var(--text-soft);
+  }
+
+  /* FADE UP */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) { nav ul { display: none; } }
+
+  /* DARK MODE */
+  [data-theme="dark"] {
+    --soft-lavender: #0F1B2D;
+    --soft-mint: #0D1E2B;
+    --soft-peach: #101820;
+    --soft-sky: #0A1628;
+    --soft-rose: #101820;
+    --soft-lemon: #0D1420;
+    --purple: #60A5FA;
+    --purple-light: #93C5FD;
+    --teal: #38BDF8;
+    --coral: #7DD3FC;
+    --sky: #3B82F6;
+    --accent-gold: #60A5FA;
+    --text-dark: #F0F6FF;
+    --text-mid: #94A3B8;
+    --text-soft: #64748B;
+    --white: #0D1117;
+    --bg: #070D14;
+    --card-bg: rgba(13,21,36,0.96);
+  }
+  [data-theme="dark"] nav {
+    background: rgba(7,13,20,0.92) !important;
+    border-bottom-color: rgba(96,165,250,0.15) !important;
+  }
+  [data-theme="dark"] .bg-blob { opacity: 0.15; }
+  [data-theme="dark"] .gallery-placeholder { background: #1a1a2e; }
+  [data-theme="dark"] .related-banner { background: #1a1a2e; }
+
+  /* THEME TOGGLE */
+  .theme-toggle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(29,78,216,0.25);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    color: var(--text-mid);
+  }
+  .theme-toggle:hover {
+    background: var(--soft-lavender);
+    border-color: var(--purple);
+    transform: rotate(20deg) scale(1.1);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursor-follower"></div>
+<canvas id="three-canvas"></canvas>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lbClose">✕</button>
+  <button class="lightbox-nav lb-prev" id="lbPrev">‹</button>
+  <div class="lightbox-placeholder" id="lbContent">🤖</div>
+  <button class="lightbox-nav lb-next" id="lbNext">›</button>
+</div>
+
+<nav id="navbar">
+  <a href="index.html" class="logo">jacklyn<span>.</span>dev</a>
+  <ul>
+    <li><a href="index.html#about">Tentang</a></li>
+    <li><a href="projects.html">Proyek</a></li>
+    <li><a href="index.html#skills">Skill</a></li>
+    <li><a href="index.html#experience">Pengalaman</a></li>
+    <li><a href="index.html#contact" class="nav-cta">Hubungi Saya</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+</nav>
+
+<main>
+  <div class="project-hero" id="projectHero">
+    <div class="project-hero-emoji" id="heroEmoji">🤖</div>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Beranda</a>
+    <span>/</span>
+    <a href="projects.html">Proyek</a>
+    <span>/</span>
+    <span id="breadcrumbName">Presensi Face Recognition</span>
+  </div>
+
+  <div class="detail-wrapper">
+    <div class="left-col">
+      <div class="project-header fade-up">
+        <div class="project-tags" id="projectTags"></div>
+        <h1 class="project-name" id="projectName">Presensi Siswa — Face Recognition</h1>
+        <p class="project-tagline" id="projectTagline">Sistem presensi otomatis berbasis pengenalan wajah</p>
+      </div>
+
+      <div class="content-section fade-up" id="overviewSection">
+        <h3>Tentang Proyek</h3>
+        <p id="projectOverview"></p>
+      </div>
+
+      <div class="content-section fade-up" id="gallerySection">
+        <h3>Galeri Proyek</h3>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+
+      <div class="content-section fade-up" id="featuresSection">
+        <h3>Fitur Utama</h3>
+        <ul id="featuresList"></ul>
+      </div>
+
+      <div class="content-section fade-up" id="challengesSection">
+        <h3>Tantangan & Solusi</h3>
+        <p id="challengesText"></p>
+      </div>
+
+      <div class="content-section fade-up" id="outcomeSection">
+        <h3>Hasil & Dampak</h3>
+        <p id="outcomeText"></p>
+      </div>
+    </div>
+
+    <div class="sidebar fade-up">
+      <div class="sidebar-card">
+        <h4>Dampak Proyek</h4>
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </div>
+
+      <div class="sidebar-card">
+        <h4>Info Proyek</h4>
+        <div id="infoRows"></div>
+      </div>
+
+      <div class="sidebar-card">
+        <h4>Tech Stack</h4>
+        <div class="tech-pills" id="techPills"></div>
+      </div>
+
+      <div class="sidebar-card">
+        <a href="#" class="btn-primary-full" id="liveBtn">🚀 Lihat Live Demo</a>
+        <br><br>
+        <a href="#" class="btn-ghost-full" id="githubBtn">🐙 Lihat di GitHub</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="related-section fade-up">
+    <h3>Proyek Lainnya</h3>
+    <div class="related-grid" id="relatedGrid"></div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ============ PROJECT DATA ============
+const projects = {
+  'presensi-face': {
+    emoji: '🤖',
+    name: 'Presensi Siswa — Face Recognition & WhatsApp Gateway',
+    shortName: 'Presensi Face Recognition',
+    tagline: 'Sistem presensi otomatis berbasis pengenalan wajah terintegrasi WhatsApp Gateway.',
+    tags: [{ label: '⭐ Featured', bg: '#EFF6FF', color: '#1D4ED8' }, { label: 'AI / Face Recognition', bg: '#E0F2FE', color: '#0EA5E9' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Sistem presensi otomatis berbasis pengenalan wajah yang terintegrasi dengan WhatsApp Gateway. Siswa cukup menghadapkan wajah ke kamera, sistem otomatis mencatat kehadiran dan mengirim notifikasi real-time ke orang tua via WhatsApp. Dibangun menggunakan PHP, Python, dan MySQL.',
+    gallery: [
+      { emoji: '📸', caption: 'Deteksi wajah real-time', bg: '#EFF6FF' },
+      { emoji: '📲', caption: 'Notifikasi WhatsApp ke orang tua', bg: '#EFF6FF' },
+      { emoji: '📊', caption: 'Dashboard rekap kehadiran', bg: '#EFF6FF' },
+      { emoji: '🗃️', caption: 'Manajemen data siswa', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Deteksi wajah real-time via kamera menggunakan Python',
+      'Notifikasi otomatis ke orang tua via WhatsApp Gateway',
+      'Dashboard rekap kehadiran harian, mingguan, dan bulanan',
+      'Manajemen data siswa dan kelas berbasis web (PHP)',
+      'Laporan kehadiran otomatis dalam format tabel',
+      'Integrasi database MySQL untuk penyimpanan riwayat presensi',
+    ],
+    challenges: 'Tantangan terbesar adalah akurasi pengenalan wajah di kondisi pencahayaan yang bervariasi. Solusinya adalah preprocessing gambar dengan normalisasi pencahayaan dan penambahan data training. Integrasi WhatsApp Gateway juga memerlukan penanganan rate limit.',
+    outcome: 'Sistem berhasil mempercepat proses presensi secara signifikan. Orang tua mendapat notifikasi kehadiran anak secara real-time, meningkatkan transparansi antara sekolah dan wali murid.',
+    metrics: [{ num: '98%', lbl: 'Akurasi' }, { num: '2 detik', lbl: 'Proses Presensi' }, { num: '100+', lbl: 'Siswa' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['PHP', 'Python', 'MySQL', 'WhatsApp API', 'OpenCV'],
+    category: 'ai',
+    related: ['sentiment-analysis', 'klusterisasi-kecelakaan', 'spk'],
+  },
+  'klusterisasi-kecelakaan': {
+    emoji: '🗺️',
+    name: 'Website Klusterisasi Kecelakaan Lalu Lintas',
+    shortName: 'Klusterisasi Kecelakaan',
+    tagline: 'Visualisasi pola kecelakaan lalu lintas menggunakan algoritma clustering.',
+    tags: [{ label: 'Data Mining', bg: '#F0F9FF', color: '#0369A1' }, { label: 'Clustering', bg: '#EFF6FF', color: '#1D4ED8' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Aplikasi web berbasis PHP yang memvisualisasikan pola kecelakaan lalu lintas menggunakan algoritma clustering. Membantu pihak berwenang mengidentifikasi titik rawan kecelakaan berdasarkan data historis.',
+    gallery: [
+      { emoji: '🗺️', caption: 'Peta sebaran titik kecelakaan', bg: '#EFF6FF' },
+      { emoji: '📊', caption: 'Data Kecelakaan', bg: '#EFF6FF' },
+      { emoji: '📈', caption: 'Analisis statistik', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Algoritma clustering untuk mengelompokkan titik kecelakaan',
+      'Visualisasi peta interaktif sebaran cluster',
+      'Import data kecelakaan dari file CSV/Excel',
+      'Analisis statistik: jenis, waktu, dan faktor penyebab',
+      'Laporan titik rawan berdasarkan hasil clustering',
+    ],
+    challenges: 'Menentukan jumlah cluster optimal yang representatif. Solusi: validasi cluster menggunakan metode elbow dan silhouette score, serta pipeline pembersihan data otomatis.',
+    outcome: 'Berhasil mengidentifikasi titik-titik rawan kecelakaan dengan pola yang jelas. Hasil visualisasi mudah dipahami oleh pihak non-teknis.',
+    metrics: [{ num: '3', lbl: 'Cluster' }, { num: '500+', lbl: 'Data Point' }, { num: '🗺️', lbl: 'Interactive Map' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['PHP', 'Python', 'MySQL', 'Maps API', 'K-Means'],
+    category: 'data',
+    related: ['presensi-face', 'sentiment-analysis', 'spk'],
+  },
+  'spk': {
+    emoji: '⚖️',
+    name: 'Sistem Pendukung Keputusan (SPK)',
+    shortName: 'SPK Multi-Kriteria',
+    tagline: 'Aplikasi SPK multi-kriteria untuk mendukung pengambilan keputusan.',
+    tags: [{ label: 'SPK', bg: '#DBEAFE', color: '#2563EB' }, { label: 'Decision System', bg: '#E0F2FE', color: '#0EA5E9' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Aplikasi Sistem Pendukung Keputusan (SPK) berbasis Laravel dengan metode perhitungan multi-kriteria seperti AHP, SAW, atau TOPSIS. Dilengkapi dashboard analitik dan laporan otomatis.',
+    gallery: [
+      { emoji: '⚖️', caption: 'Form input kriteria', bg: '#EFF6FF' },
+      { emoji: '📊', caption: 'Perhitungan ranking', bg: '#EFF6FF' },
+      { emoji: '📋', caption: 'Laporan otomatis PDF', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Metode perhitungan multi-kriteria (AHP/SAW/TOPSIS)',
+      'Input kriteria, sub-kriteria, dan bobot fleksibel',
+      'Perhitungan ranking alternatif otomatis',
+      'Dashboard visualisasi hasil keputusan',
+      'Export laporan ke PDF otomatis',
+    ],
+    challenges: 'Memastikan logika perhitungan multi-kriteria akurat dan konsisten. Antarmuka harus mudah digunakan oleh pengguna non-teknis.',
+    outcome: 'Menyederhanakan proses pengambilan keputusan yang sebelumnya manual. Laporan otomatis PDF memudahkan dokumentasi.',
+    metrics: [{ num: '3', lbl: 'Metode' }, { num: '📄', lbl: 'Auto PDF' }, { num: '📊', lbl: 'Dashboard' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['Laravel', 'Tailwind CSS', 'MySQL', 'PHP', 'DomPDF'],
+    category: 'web',
+    related: ['panti-asuhan', 'slip-gaji-gps', 'bank-sampah'],
+  },
+  'sentiment-analysis': {
+    emoji: '🧠',
+    name: 'Analisis Sentimen — Python',
+    shortName: 'Analisis Sentimen',
+    tagline: 'Sistem analisis sentimen teks berbasis NLP dan machine learning.',
+    tags: [{ label: 'Python', bg: '#EFF6FF', color: '#1D4ED8' }, { label: 'NLP / AI', bg: '#F0F9FF', color: '#0369A1' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Sistem analisis sentimen teks berbasis Python menggunakan teknik NLP dan machine learning. Mengklasifikasikan opini positif, negatif, dan netral dari data ulasan produk atau media sosial.',
+    gallery: [
+      { emoji: '🧠', caption: 'Model klasifikasi sentimen', bg: '#EFF6FF' },
+      { emoji: '📊', caption: 'Visualisasi distribusi', bg: '#EFF6FF' },
+      { emoji: '📈', caption: 'Grafik akurasi model', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Preprocessing teks: tokenisasi, stopword removal, stemming',
+      'Ekstraksi fitur TF-IDF dan Word Embedding',
+      'Model klasifikasi: Naive Bayes, SVM, atau LSTM',
+      'Evaluasi model: akurasi, precision, recall, F1-score',
+      'Visualisasi word cloud dan distribusi sentimen',
+    ],
+    challenges: 'Menangani karakteristik bahasa Indonesia yang kaya slang dan singkatan. Solusi: custom preprocessing pipeline dengan kamus slang dan normalisasi teks khusus Bahasa Indonesia.',
+    outcome: 'Model berhasil mencapai akurasi yang baik pada dataset ulasan berbahasa Indonesia.',
+    metrics: [{ num: '85%', lbl: 'Akurasi' }, { num: '3', lbl: 'Kelas' }, { num: '📊', lbl: 'Visualisasi' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Researcher & Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['Python', 'NLTK', 'Scikit-learn', 'Pandas', 'Matplotlib'],
+    category: 'ai',
+    related: ['presensi-face', 'klusterisasi-kecelakaan', 'spk'],
+  },
+  'slip-gaji-gps': {
+    emoji: '📍',
+    name: 'Slip Pegawai dengan GPS Tracking',
+    shortName: 'Slip Gaji GPS',
+    tagline: 'Sistem penggajian terintegrasi GPS tracking untuk verifikasi kehadiran.',
+    tags: [{ label: 'Payroll', bg: '#EEF6FF', color: '#0369A1' }, { label: 'GPS Tracking', bg: '#EFF6FF', color: '#1D4ED8' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Sistem penggajian pegawai berbasis web yang terintegrasi dengan GPS tracking untuk verifikasi kehadiran berbasis lokasi. Pegawai melakukan absensi dengan verifikasi koordinat GPS, sistem otomatis menghitung gaji dan menghasilkan slip gaji PDF.',
+    gallery: [
+      { emoji: '📍', caption: 'Absensi dengan verifikasi GPS', bg: '#EFF6FF' },
+      { emoji: '💰', caption: 'Perhitungan gaji otomatis', bg: '#EFF6FF' },
+      { emoji: '📄', caption: 'Generate slip gaji PDF', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Absensi dengan verifikasi koordinat GPS',
+      'Radius geofencing yang bisa dikonfigurasi',
+      'Perhitungan gaji otomatis: pokok, tunjangan, potongan',
+      'Generate slip gaji PDF per pegawai',
+      'Rekap kehadiran dan keterlambatan bulanan',
+    ],
+    challenges: 'Akurasi GPS pada perangkat mobile yang bervariasi. Solusi: toleransi radius yang dapat dikonfigurasi dan fallback mekanisme manual dengan approval admin.',
+    outcome: 'Mempermudah administrasi penggajian. Slip gaji bisa digenerate otomatis setiap bulan, menghemat waktu HR.',
+    metrics: [{ num: '📍', lbl: 'GPS Verified' }, { num: '📄', lbl: 'Auto Slip PDF' }, { num: '⏱️', lbl: 'Efisiensi HR' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['Laravel', 'PHP', 'MySQL', 'Google Maps API', 'DomPDF'],
+    category: 'web',
+    related: ['spk', 'panti-asuhan', 'bank-sampah'],
+  },
+  'bank-sampah': {
+    emoji: '♻️',
+    name: 'Bank Sampah — Laravel',
+    shortName: 'Bank Sampah',
+    tagline: 'Platform manajemen bank sampah berbasis web dengan fitur transaksi.',
+    tags: [{ label: 'Laravel', bg: '#E0F2FE', color: '#0EA5E9' }, { label: 'Environment', bg: '#DBEAFE', color: '#2563EB' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Platform manajemen bank sampah berbasis web menggunakan Laravel. Fitur utama meliputi transaksi setor sampah, saldo tabungan nasabah, laporan keuangan, dan katalog jenis sampah beserta harga per kilogramnya.',
+    gallery: [
+      { emoji: '♻️', caption: 'Transaksi setor sampah', bg: '#EFF6FF' },
+      { emoji: '💰', caption: 'Saldo tabungan nasabah', bg: '#EFF6FF' },
+      { emoji: '📋', caption: 'Katalog jenis sampah', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Registrasi dan manajemen data nasabah',
+      'Transaksi setor sampah dengan pencatatan jenis, berat, nilai',
+      'Katalog jenis sampah dengan harga per kilogram',
+      'Saldo tabungan nasabah dan riwayat transaksi',
+      'Penarikan saldo dan laporan keuangan',
+    ],
+    challenges: 'Memastikan alur transaksi akurat dari setor hingga penambahan saldo. Antarmuka harus sederhana untuk pengelola bank sampah.',
+    outcome: 'Mendigitalisasi pengelolaan bank sampah yang sebelumnya manual, mengurangi kesalahan pencatatan.',
+    metrics: [{ num: '♻️', lbl: 'Go Digital' }, { num: '💰', lbl: 'Tabungan' }, { num: '📊', lbl: 'Laporan' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['Laravel', 'Tailwind CSS', 'MySQL', 'PHP', 'Figma'],
+    category: 'web',
+    related: ['panti-asuhan', 'spk', 'slip-gaji-gps'],
+  },
+  'panti-asuhan': {
+    emoji: '🏠',
+    name: 'Website Panti Asuhan & Buku Kas',
+    shortName: 'Panti Asuhan',
+    tagline: 'Sistem informasi panti asuhan dengan modul buku kas digital.',
+    tags: [{ label: 'Laravel', bg: '#EFF6FF', color: '#1D4ED8' }, { label: 'Sosial', bg: '#EEF6FF', color: '#0369A1' }],
+    bannerGradient: '#F1F5F9',
+    overview: 'Sistem informasi panti asuhan berbasis Laravel yang mencakup manajemen data anak asuh, pencatatan donasi masuk, pengeluaran operasional, dan buku kas digital.',
+    gallery: [
+      { emoji: '🏠', caption: 'Data anak asuh', bg: '#EFF6FF' },
+      { emoji: '💝', caption: 'Pencatatan donasi', bg: '#EFF6FF' },
+      { emoji: '📒', caption: 'Buku kas digital', bg: '#EFF6FF' },
+    ],
+    features: [
+      'Manajemen data anak asuh: profil, status, riwayat',
+      'Pencatatan donasi masuk dari berbagai donatur',
+      'Buku kas digital: pemasukan dan pengeluaran',
+      'Laporan keuangan bulanan otomatis',
+      'Dashboard ringkasan untuk pengurus panti',
+    ],
+    challenges: 'Menyesuaikan kebutuhan pencatatan keuangan sederhana namun akurat untuk pengurus panti yang tidak terbiasa dengan sistem digital.',
+    outcome: 'Membantu pengurus panti mengelola administrasi lebih teratur dan transparan. Laporan keuangan terdokumentasi dengan baik.',
+    metrics: [{ num: '🏠', lbl: 'Data Anak' }, { num: '💝', lbl: 'Donasi' }, { num: '📒', lbl: 'Buku Kas' }, { num: '2025', lbl: 'Tahun' }],
+    info: [{ label: 'Tahun', value: '2025' }, { label: 'Role', value: 'Developer' }, { label: 'Tim', value: 'Solo', highlight: true }, { label: 'Status', value: '✅ Selesai' }],
+    tech: ['Laravel', 'Tailwind CSS', 'MySQL', 'PHP', 'Figma'],
+    category: 'web',
+    related: ['bank-sampah', 'spk', 'slip-gaji-gps'],
+  }
+};
+
+// ============ LIGHTBOX ============
+let lightboxItems = [], lightboxIdx = 0;
+const lightbox = document.getElementById('lightbox');
+const lbContent = document.getElementById('lbContent');
+const lbClose = document.getElementById('lbClose');
+const lbPrev = document.getElementById('lbPrev');
+const lbNext = document.getElementById('lbNext');
+
+function openLightbox(idx) {
+  lightboxIdx = idx;
+  showLightboxItem();
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function showLightboxItem() {
+  const item = lightboxItems[lightboxIdx];
+  lbContent.style.cssText = 'max-width:70vw;max-height:80vh;border-radius:20px;overflow:hidden;width:700px;height:450px;font-size:6rem;box-shadow:0 40px 120px rgba(0,0,0,0.5);transform:scale(1);display:flex;align-items:center;justify-content:center;';
+  lbContent.style.background = item.bg;
+  lbContent.textContent = item.emoji;
+}
+lbClose.addEventListener('click', () => { lightbox.classList.remove('open'); document.body.style.overflow = ''; });
+lightbox.addEventListener('click', e => { if (e.target === lightbox) { lightbox.classList.remove('open'); document.body.style.overflow = ''; } });
+lbPrev.addEventListener('click', () => { lightboxIdx = (lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length; showLightboxItem(); });
+lbNext.addEventListener('click', () => { lightboxIdx = (lightboxIdx + 1) % lightboxItems.length; showLightboxItem(); });
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') { lightbox.classList.remove('open'); document.body.style.overflow = ''; }
+  if (e.key === 'ArrowLeft') { lightboxIdx = (lightboxIdx - 1 + lightboxItems.length) % lightboxItems.length; showLightboxItem(); }
+  if (e.key === 'ArrowRight') { lightboxIdx = (lightboxIdx + 1) % lightboxItems.length; showLightboxItem(); }
+});
+
+// ============ LOAD PROJECT ============
+function getParam(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function buildPage(id) {
+  const p = projects[id] || projects['presensi-face'];
+
+  document.title = p.shortName + ' — Jacklyn Dev';
+  document.getElementById('heroEmoji').textContent = p.emoji;
+  document.getElementById('projectHero').style.background = p.bannerGradient;
+
+  document.getElementById('breadcrumbName').textContent = p.shortName;
+
+  const tagsEl = document.getElementById('projectTags');
+  tagsEl.innerHTML = p.tags.map(t => `<span class="p-tag" style="background:${t.bg};color:${t.color}">${t.label}</span>`).join('');
+
+  document.getElementById('projectName').textContent = p.name;
+  document.getElementById('projectTagline').textContent = p.tagline;
+  document.getElementById('projectOverview').textContent = p.overview;
+
+  lightboxItems = p.gallery;
+  const grid = document.getElementById('galleryGrid');
+  const isThree = p.gallery.length >= 5;
+  if (isThree) grid.classList.add('three');
+  grid.innerHTML = p.gallery.map((g, i) => `
+    <div class="gallery-item${g.wide ? ' wide' : ''}" data-idx="${i}" id="gitem-${i}">
+      <div class="gallery-placeholder" style="background:${g.bg}">
+        <span>${g.emoji}</span>
+        <span>${g.caption}</span>
+      </div>
+      <div class="gallery-caption">${g.caption}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.gallery-item').forEach(item => {
+    item.addEventListener('click', () => openLightbox(parseInt(item.dataset.idx)));
+  });
+
+  document.getElementById('featuresList').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
+  document.getElementById('challengesText').textContent = p.challenges;
+  document.getElementById('outcomeText').textContent = p.outcome;
+
+  document.getElementById('metricsGrid').innerHTML = p.metrics.map(m => `
+    <div class="metric-item">
+      <span class="metric-num">${m.num}</span>
+      <span class="metric-lbl">${m.lbl}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('infoRows').innerHTML = p.info.map(r => `
+    <div class="info-row">
+      <span class="info-label">${r.label}</span>
+      <span class="info-value${r.highlight ? ' highlight' : ''}">${r.value}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('techPills').innerHTML = p.tech.map(t => `<span class="tech-pill">${t}</span>`).join('');
+
+  document.getElementById('relatedGrid').innerHTML = (p.related || []).map(rid => {
+    const r = projects[rid];
+    if (!r) return '';
+    return `
+      <a class="related-card" href="project-detail.html?id=${rid}">
+        <div class="related-banner">${r.emoji}</div>
+        <div class="related-body">
+          <div class="related-title">${r.shortName}</div>
+          <div class="related-cat">${r.tags[0].label}</div>
+        </div>
+      </a>
+    `;
+  }).join('');
+}
+
+buildPage(getParam('id') || 'presensi-face');
+
+// ============ THREE.JS ============
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.z = 5;
+const shapes = [];
+const geometries = [new THREE.IcosahedronGeometry(0.18, 0), new THREE.OctahedronGeometry(0.18, 0), new THREE.BoxGeometry(0.22, 0.22, 0.22)];
+const colors = [0xb4acf5, 0x9ae8d4, 0xffc2a8, 0xa8d9f7];
+for (let i = 0; i < 40; i++) {
+  const geo = geometries[Math.floor(Math.random() * geometries.length)];
+  const mat = new THREE.MeshPhongMaterial({ color: colors[Math.floor(Math.random() * colors.length)], transparent: true, opacity: 0.5, shininess: 80 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set((Math.random()-0.5)*18, (Math.random()-0.5)*10, (Math.random()-0.5)*6-2);
+  mesh.userData = { vx:(Math.random()-0.5)*0.003, vy:(Math.random()-0.5)*0.003, rx:(Math.random()-0.5)*0.012, ry:(Math.random()-0.5)*0.012 };
+  scene.add(mesh); shapes.push(mesh);
+}
+scene.add(new THREE.AmbientLight(0xc4bff7, 0.6));
+const dl = new THREE.DirectionalLight(0xffffff, 0.8); dl.position.set(5,5,5); scene.add(dl);
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => { mouseX = (e.clientX/window.innerWidth-0.5)*0.5; mouseY = (e.clientY/window.innerHeight-0.5)*0.3; });
+(function animate() {
+  requestAnimationFrame(animate);
+  const t = Date.now()*0.001;
+  shapes.forEach((m,i) => {
+    m.rotation.x+=m.userData.rx; m.rotation.y+=m.userData.ry;
+    m.position.x+=m.userData.vx+Math.sin(t*0.4+i)*0.001;
+    m.position.y+=m.userData.vy+Math.cos(t*0.3+i)*0.001;
+    if(m.position.x>10)m.position.x=-10; if(m.position.x<-10)m.position.x=10;
+    if(m.position.y>6)m.position.y=-6; if(m.position.y<-6)m.position.y=6;
+  });
+  camera.position.x+=(mouseX-camera.position.x)*0.04;
+  camera.position.y+=(-mouseY-camera.position.y)*0.04;
+  renderer.render(scene,camera);
+})();
+window.addEventListener('resize', () => { camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
+
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursor-follower');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+setInterval(()=>{follower.style.left=mx+'px';follower.style.top=my+'px';},80);
+document.querySelectorAll('a, button, .gallery-item, .project-card, .filter-btn, .related-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2.5)';
+    cursor.style.background = 'rgba(29,78,216,0.4)';
+    follower.style.opacity = '0';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    cursor.style.background = '#1D4ED8';
+    follower.style.opacity = '0.5';
+  });
+});
+
+// ===== NAVBAR SCROLL =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 60) {
+    navbar.style.background = 'rgba(248,246,255,0.97)';
+    navbar.style.boxShadow = '0 4px 30px rgba(0,0,0,0.06)';
+  } else {
+    navbar.style.background = 'rgba(248,246,255,0.72)';
+    navbar.style.boxShadow = 'none';
+  }
+});
+
+// ===== FADE UP =====
+const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+// ===== DARK MODE TOGGLE =====
+(function() {
+  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('jacklyn-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initDark = saved ? saved === 'dark' : prefersDark;
+  if (initDark) { root.setAttribute('data-theme', 'dark'); if (btn) btn.textContent = '☀️'; }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      btn.textContent = isDark ? '🌙' : '☀️';
+      localStorage.setItem('jacklyn-theme', isDark ? 'light' : 'dark');
+    });
+  }
+})();
+</script>
+</body>
+</html>

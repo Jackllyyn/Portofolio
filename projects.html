@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semua Proyek — Jacklyn Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soft-lavender: #EBF2FF;
+    --soft-mint: #E8F4F0;
+    --soft-peach: #F0F4F8;
+    --soft-sky: #DDEEFF;
+    --soft-rose: #EEF2F7;
+    --soft-lemon: #F5F8FF;
+    --purple: #1D4ED8;
+    --purple-light: #3B6FE8;
+    --teal: #0EA5E9;
+    --coral: #0369A1;
+    --sky: #2563EB;
+    --text-dark: #0D1117;
+    --text-mid: #374151;
+    --text-soft: #6B7280;
+    --white: #FFFFFF;
+    --bg: #F8FAFC;
+    --card-bg: rgba(255,255,255,0.95);
+    --accent-gold: #1D4ED8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-follower {
+    width: 34px; height: 34px;
+    border: 1.5px solid var(--purple);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: left 0.12s ease-out, top 0.12s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* THREE.JS */
+  #three-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* BG BLOBS */
+  .bg-blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: 0.35; pointer-events: none; z-index: 0;
+  }
+  .blob1 { width: 500px; height: 500px; background: #DBEAFE; top: -100px; left: -150px; }
+  .blob2 { width: 400px; height: 400px; background: #E0F2FE; bottom: 100px; right: -100px; }
+  .blob3 { width: 300px; height: 300px; background: #EFF6FF; top: 50%; left: 60%; }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(248,250,252,0.80);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(29,78,216,0.1);
+    transition: all 0.3s;
+  }
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-weight: 700; font-size: 1.4rem;
+    color: var(--purple);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+    font-style: italic;
+  }
+  .logo span { color: var(--coral); }
+  nav ul {
+    list-style: none;
+    display: flex; gap: 2.5rem;
+  }
+  nav ul a {
+    text-decoration: none;
+    font-size: 0.85rem; font-weight: 500;
+    letter-spacing: 0.2px;
+    color: var(--text-mid);
+    position: relative; transition: color 0.3s;
+  }
+  nav ul a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  nav ul a:hover { color: var(--purple); }
+  nav ul a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--purple);
+    color: white !important;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.85rem !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(29,78,216,0.35) !important;
+  }
+  .nav-cta::after { display: none !important; }
+
+  /* PAGE HEADER */
+  .page-header {
+    position: relative; z-index: 1;
+    padding: 9rem 5% 4rem;
+    text-align: center;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--text-soft); text-decoration: none;
+    font-size: 0.85rem; font-weight: 600;
+    margin-bottom: 2rem;
+    padding: 0.5rem 1rem; border-radius: 50px;
+    background: rgba(29,78,216,0.08);
+    transition: all 0.3s;
+  }
+  .back-btn:hover { color: var(--purple); background: var(--soft-lavender); transform: translateY(-2px); }
+  .section-label {
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--purple); margin-bottom: 0.8rem;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .section-label::before, .section-label::after {
+    content: ''; width: 30px; height: 2px;
+    background: var(--purple); border-radius: 2px;
+  }
+  .page-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700; line-height: 1.05;
+    letter-spacing: -2px; margin-bottom: 1rem;
+    font-style: italic;
+  }
+  .page-desc {
+    font-size: 1rem; color: var(--text-mid);
+    max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.7;
+  }
+
+  /* FILTERS */
+  .filters {
+    display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.5rem 1.2rem; border-radius: 50px;
+    border: 1.5px solid rgba(29,78,216,0.2);
+    background: transparent; color: var(--text-mid);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--purple); color: white;
+    border-color: var(--purple);
+    box-shadow: 0 6px 20px rgba(29,78,216,0.3);
+    transform: translateY(-2px);
+  }
+
+  /* PROJECT COUNT BADGE */
+  .project-count {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--soft-lavender); color: var(--purple);
+    padding: 0.35rem 1rem; border-radius: 50px;
+    font-size: 0.82rem; font-weight: 700;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(29,78,216,0.2);
+  }
+
+  /* PROJECTS GRID */
+  .projects-section {
+    position: relative; z-index: 1;
+    padding: 3rem 5% 7rem;
+    max-width: 1300px; margin: 0 auto;
+  }
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* PROJECT CARD - SMOOTH HOVER (same as index.html) */
+  .project-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1.5px solid rgba(0,0,0,0.07);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .project-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(29,78,216,0.4);
+    box-shadow: 0 20px 35px -12px rgba(29,78,216,0.2);
+  }
+
+  /* BANNER */
+  .pc-banner {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .pc-banner img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .project-card:hover .pc-banner img { transform: scale(1.05); }
+  .pc-banner .img-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.18) 100%);
+    z-index: 1;
+  }
+  .pc-banner-emoji {
+    position: relative; z-index: 2;
+    font-size: 4.5rem;
+    text-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));
+    transition: transform 0.35s ease;
+  }
+  .project-card:hover .pc-banner-emoji { transform: scale(1.08) rotate(-2deg); }
+
+  /* FEATURED CARD */
+  .project-card.featured {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: 1.3fr 1fr;
+  }
+  .project-card.featured .pc-banner {
+    height: 100%; min-height: 260px;
+  }
+  .project-card.featured .pc-banner-emoji { font-size: 6rem; }
+
+  /* CARD BODY */
+  .pc-body { padding: 1.6rem; }
+  .pc-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+  .pc-tag {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.25rem 0.75rem; border-radius: 50px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .pc-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 700; margin-bottom: 0.65rem;
+    color: var(--text-dark);
+    line-height: 1.35;
+    font-style: italic;
+  }
+  .pc-desc {
+    font-size: 0.88rem; color: var(--text-mid);
+    line-height: 1.65; margin-bottom: 1.3rem;
+  }
+  .pc-footer { display: flex; justify-content: space-between; align-items: center; }
+  .pc-stack { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pc-stack span {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 50px;
+    background: var(--bg);
+    color: var(--purple);
+    border: 1px solid rgba(29,78,216,0.15);
+  }
+
+  /* FADE IN */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    .project-card.featured { grid-template-columns: 1fr; }
+    .project-card.featured .pc-banner { height: 200px; min-height: 200px; }
+    nav ul { display: none; }
+    .projects-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 500px) {
+    .page-header { padding: 8rem 5% 3rem; }
+  }
+
+  /* DARK MODE */
+  [data-theme="dark"] {
+    --soft-lavender: #0F1B2D;
+    --soft-mint: #0D1E2B;
+    --soft-peach: #101820;
+    --soft-sky: #0A1628;
+    --soft-rose: #101820;
+    --soft-lemon: #0D1420;
+    --purple: #60A5FA;
+    --purple-light: #93C5FD;
+    --teal: #38BDF8;
+    --coral: #7DD3FC;
+    --sky: #3B82F6;
+    --accent-gold: #60A5FA;
+    --text-dark: #F0F6FF;
+    --text-mid: #94A3B8;
+    --text-soft: #64748B;
+    --white: #0D1117;
+    --bg: #070D14;
+    --card-bg: rgba(13,21,36,0.96);
+  }
+  [data-theme="dark"] nav {
+    background: rgba(7,13,20,0.92) !important;
+    border-bottom-color: rgba(96,165,250,0.15) !important;
+  }
+  [data-theme="dark"] .filter-btn {
+    border-color: rgba(96,165,250,0.25);
+    color: var(--text-mid);
+  }
+  [data-theme="dark"] .pc-stack span {
+    background: rgba(18,30,50,0.8);
+    border-color: rgba(96,165,250,0.12);
+  }
+  [data-theme="dark"] .bg-blob {
+    opacity: 0.15;
+  }
+
+  /* THEME TOGGLE */
+  .theme-toggle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(29,78,216,0.25);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    flex-shrink: 0;
+    color: var(--text-mid);
+  }
+  .theme-toggle:hover {
+    background: var(--soft-lavender);
+    border-color: var(--purple);
+    transform: rotate(20deg) scale(1.1);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursor-follower"></div>
+<canvas id="three-canvas"></canvas>
+
+<nav id="navbar">
+  <a href="index.html" class="logo">jacklyn<span>.</span>dev</a>
+  <ul>
+    <li><a href="index.html#about">Tentang</a></li>
+    <li><a href="index.html#projects">Proyek</a></li>
+    <li><a href="index.html#skills">Skill</a></li>
+    <li><a href="index.html#experience">Pengalaman</a></li>
+    <li><a href="index.html#contact" class="nav-cta">Hubungi Saya</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode">🌙</button>
+</nav>
+
+<div class="page-header fade-up">
+  <a href="index.html" class="back-btn">← Kembali ke Beranda</a>
+  <p class="section-label">Portfolio Lengkap</p>
+  <h1 class="page-title">Semua Proyek 🚀</h1>
+  <p class="page-desc">Kumpulan karya yang pernah saya bangun — dari web Laravel hingga sistem AI dan analisis sentimen.</p>
+  <div class="project-count" id="projectCount">• • •</div>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Semua</button>
+    <button class="filter-btn" data-filter="ai">AI / ML</button>
+    <button class="filter-btn" data-filter="web">Web</button>
+    <button class="filter-btn" data-filter="data">Data</button>
+  </div>
+</div>
+
+<div class="projects-section">
+  <div class="projects-grid" id="projectsGrid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ============================================================
+//  DATA PROYEK
+// ============================================================
+
+const PROJECTS = [
+  {
+    id: 'presensi-face',
+    title: 'Presensi Siswa — Face Recognition & WhatsApp',
+    desc: 'Sistem presensi otomatis berbasis pengenalan wajah yang terintegrasi dengan WhatsApp Gateway.',
+    category: 'ai',
+    tags: [
+      { label: '⭐ Featured', bg: '#EFF6FF', color: '#1D4ED8' },
+      { label: 'AI / Face Recognition', bg: '#E0F2FE', color: '#0EA5E9' }
+    ],
+    stack: ['PHP', 'Python', 'MySQL', 'WhatsApp'],
+    banner: '#F1F5F9',
+    icon: '🤖',
+    image: null,
+    link: 'project-detail.html?id=presensi-face',
+    featured: true
+  },
+  {
+    id: 'klusterisasi-kecelakaan',
+    title: 'Website Klusterisasi Kecelakaan',
+    desc: 'Visualisasi dan analisis pola kecelakaan lalu lintas menggunakan algoritma clustering.',
+    category: 'data',
+    tags: [
+      { label: 'Data Mining', bg: '#F0F9FF', color: '#0369A1' },
+      { label: 'Clustering', bg: '#EFF6FF', color: '#1D4ED8' }
+    ],
+    stack: ['PHP', 'Python', 'MySQL', 'Maps API'],
+    banner: '#F1F5F9',
+    icon: '🗺️',
+    image: null,
+    link: 'project-detail.html?id=klusterisasi-kecelakaan'
+  },
+  {
+    id: 'spk',
+    title: 'Sistem Pendukung Keputusan (SPK)',
+    desc: 'Aplikasi SPK dengan metode perhitungan multi-kriteria untuk mendukung pengambilan keputusan.',
+    category: 'web',
+    tags: [
+      { label: 'SPK', bg: '#DBEAFE', color: '#2563EB' },
+      { label: 'Decision System', bg: '#E0F2FE', color: '#0EA5E9' }
+    ],
+    stack: ['Laravel', 'Tailwind', 'MySQL', 'PHP'],
+    banner: '#F1F5F9',
+    icon: '⚖️',
+    image: null,
+    link: 'project-detail.html?id=spk'
+  },
+  {
+    id: 'slip-gaji-gps',
+    title: 'Slip Pegawai dengan GPS',
+    desc: 'Sistem penggajian pegawai terintegrasi dengan GPS tracking untuk verifikasi kehadiran berbasis lokasi.',
+    category: 'web',
+    tags: [
+      { label: 'Payroll', bg: '#EEF6FF', color: '#0369A1' },
+      { label: 'GPS Tracking', bg: '#EFF6FF', color: '#1D4ED8' }
+    ],
+    stack: ['Laravel', 'PHP', 'MySQL', 'PDF'],
+    banner: '#F1F5F9',
+    icon: '📍',
+    image: null,
+    link: 'project-detail.html?id=slip-gaji-gps'
+  },
+  {
+    id: 'bank-sampah',
+    title: 'Bank Sampah — Laravel',
+    desc: 'Platform manajemen bank sampah berbasis web dengan fitur transaksi dan laporan keuangan.',
+    category: 'web',
+    tags: [
+      { label: 'Laravel', bg: '#E0F2FE', color: '#0EA5E9' },
+      { label: 'Environment', bg: '#DBEAFE', color: '#2563EB' }
+    ],
+    stack: ['Laravel', 'Tailwind', 'MySQL', 'PHP'],
+    banner: '#F1F5F9',
+    icon: '♻️',
+    image: null,
+    link: 'project-detail.html?id=bank-sampah'
+  },
+  {
+    id: 'panti-asuhan',
+    title: 'Website Panti Asuhan & Buku Kas',
+    desc: 'Sistem informasi panti asuhan lengkap dengan modul buku kas digital.',
+    category: 'web',
+    tags: [
+      { label: 'Laravel', bg: '#EFF6FF', color: '#1D4ED8' },
+      { label: 'Sosial', bg: '#EEF6FF', color: '#0369A1' }
+    ],
+    stack: ['Laravel', 'Tailwind', 'MySQL', 'PHP'],
+    banner: '#F1F5F9',
+    icon: '🏠',
+    image: null,
+    link: 'project-detail.html?id=panti-asuhan'
+  },
+  {
+    id: 'sentiment-analysis',
+    title: 'Analisis Sentimen — Python',
+    desc: 'Sistem analisis sentimen teks berbasis Python menggunakan NLP dan machine learning.',
+    category: 'ai',
+    tags: [
+      { label: 'Python', bg: '#EFF6FF', color: '#1D4ED8' },
+      { label: 'NLP / AI', bg: '#F0F9FF', color: '#0369A1' }
+    ],
+    stack: ['Python', 'NLTK', 'Scikit', 'Pandas'],
+    banner: '#F1F5F9',
+    icon: '🧠',
+    image: null,
+    link: 'project-detail.html?id=sentiment-analysis'
+  }
+];
+
+let currentFilter = 'all';
+
+function buildBanner(p) {
+  if (p.image) {
+    return `<div class="pc-banner">
+      <img src="${p.image}" alt="${p.title}" loading="lazy"
+           onerror="this.parentElement.style.background='${p.banner}';this.remove();
+                    this.parentElement.innerHTML+='<span class=\\'pc-banner-emoji\\'>${p.icon}</span>'">
+      <div class="img-overlay"></div>
+    </div>`;
+  }
+  return `<div class="pc-banner" style="background:${p.banner}">
+    <span class="pc-banner-emoji">${p.icon}</span>
+  </div>`;
+}
+
+function renderCards(filter) {
+  const grid = document.getElementById('projectsGrid');
+  const countEl = document.getElementById('projectCount');
+  const list = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+
+  countEl.textContent = `${list.length} proyek`;
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--text-soft)">
+      <div style="font-size:2.5rem;margin-bottom:1rem">🗂️</div>
+      <p>Belum ada proyek di kategori ini.</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((p, i) => {
+    const tagsHtml = p.tags.map(t =>
+      `<span class="pc-tag" style="background:${t.bg};color:${t.color}">${t.label}</span>`
+    ).join('');
+    const stackHtml = p.stack.map(s => `<span>${s}</span>`).join('');
+    const cls = p.featured ? 'project-card featured fade-up' : 'project-card fade-up';
+    const delay = `${0.05 + i * 0.06}s`;
+    const href = p.link || '#';
+
+    return `<a class="${cls}" data-category="${p.category}"
+              href="${href}" style="animation-delay:${delay}">
+      ${buildBanner(p)}
+      <div class="pc-body">
+        <div class="pc-tags">${tagsHtml}</div>
+        <div class="pc-title">${p.title}</div>
+        <div class="pc-desc">${p.desc}</div>
+        <div class="pc-footer">
+          <div class="pc-stack">${stackHtml}</div>
+        </div>
+      </div>
+    </a>`;
+  }).join('');
+
+  requestAnimationFrame(() => {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+    }, { threshold: 0.06 });
+    grid.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+  });
+}
+
+// ===== CURSOR =====
+const cur = document.getElementById('cursor');
+const fol = document.getElementById('cursor-follower');
+let mx = 0, my = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+});
+setInterval(() => { fol.style.left = mx + 'px'; fol.style.top = my + 'px'; }, 80);
+document.querySelectorAll('a, button, .project-card, .filter-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cur.style.transform = 'translate(-50%,-50%) scale(2.5)';
+    cur.style.background = 'rgba(29,78,216,0.4)';
+    fol.style.opacity = '0';
+  });
+  el.addEventListener('mouseleave', () => {
+    cur.style.transform = 'translate(-50%,-50%) scale(1)';
+    cur.style.background = '#1D4ED8';
+    fol.style.opacity = '0.5';
+  });
+});
+
+// ===== THREE.JS =====
+const cv = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.z = 5;
+const shapes = [];
+const geos = [new THREE.IcosahedronGeometry(0.18,0), new THREE.OctahedronGeometry(0.18,0),
+              new THREE.TetrahedronGeometry(0.2,0), new THREE.BoxGeometry(0.22,0.22,0.22),
+              new THREE.TorusGeometry(0.13,0.06,8,12)];
+const cols = [0xb4acf5, 0x9ae8d4, 0xffc2a8, 0xa8d9f7, 0xf7b8d4, 0xfff0b3, 0xe8b84b];
+for (let i = 0; i < 55; i++) {
+  const m = new THREE.Mesh(
+    geos[i % geos.length],
+    new THREE.MeshPhongMaterial({ color: cols[i % cols.length], transparent: true, opacity: 0.65, shininess: 80 })
+  );
+  m.position.set((Math.random()-.5)*18,(Math.random()-.5)*10,(Math.random()-.5)*6-2);
+  m.userData = { vx:(Math.random()-.5)*.003, vy:(Math.random()-.5)*.003, rx:(Math.random()-.5)*.012, ry:(Math.random()-.5)*.012 };
+  scene.add(m); shapes.push(m);
+}
+scene.add(new THREE.DirectionalLight(0xffffff,0.8));
+scene.add(new THREE.AmbientLight(0xc4bff7,0.6));
+let mx3=0, my3=0;
+document.addEventListener('mousemove', e => { mx3=(e.clientX/window.innerWidth-.5)*.5; my3=(e.clientY/window.innerHeight-.5)*.3; });
+(function anim(){
+  requestAnimationFrame(anim);
+  const t = Date.now()*.001;
+  shapes.forEach((m,i)=>{
+    m.rotation.x+=m.userData.rx; m.rotation.y+=m.userData.ry;
+    m.position.x+=m.userData.vx+Math.sin(t*.4+i)*.001;
+    m.position.y+=m.userData.vy+Math.cos(t*.3+i)*.001;
+    if(m.position.x>10)m.position.x=-10; if(m.position.x<-10)m.position.x=10;
+    if(m.position.y>6)m.position.y=-6;   if(m.position.y<-6)m.position.y=6;
+  });
+  camera.position.x+=(mx3-camera.position.x)*.04;
+  camera.position.y+=(-my3-camera.position.y)*.04;
+  renderer.render(scene,camera);
+})();
+window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
+
+// ===== NAVBAR SCROLL =====
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  if (window.scrollY > 60) {
+    nav.style.background = 'rgba(248,246,255,0.97)';
+    nav.style.boxShadow = '0 4px 30px rgba(0,0,0,0.06)';
+  } else {
+    nav.style.background = 'rgba(248,246,255,0.72)';
+    nav.style.boxShadow = 'none';
+  }
+});
+
+// ===== FILTER =====
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderCards(currentFilter);
+  });
+});
+
+// ===== FADE HEADER =====
+const headerObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); headerObs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.page-header.fade-up').forEach(el => headerObs.observe(el));
+
+// ===== INIT =====
+renderCards('all');
+
+// ===== DARK MODE TOGGLE =====
+(function() {
+  const btn = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const saved = localStorage.getItem('jacklyn-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initDark = saved ? saved === 'dark' : prefersDark;
+  if (initDark) { root.setAttribute('data-theme', 'dark'); if (btn) btn.textContent = '☀️'; }
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      btn.textContent = isDark ? '🌙' : '☀️';
+      localStorage.setItem('jacklyn-theme', isDark ? 'light' : 'dark');
+    });
+  }
+})();
+</script>
+</body>
+</html>
